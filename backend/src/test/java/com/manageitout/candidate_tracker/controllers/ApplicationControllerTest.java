@@ -41,10 +41,12 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 
 import com.manageitout.candidate_tracker.dao.ApplicationRepository;
+import com.manageitout.candidate_tracker.dao.CVRepository;
 import com.manageitout.candidate_tracker.dao.JobPositionRepository;
 import com.manageitout.candidate_tracker.models.Application;
 import com.manageitout.candidate_tracker.models.ApplicationStatus;
 import com.manageitout.candidate_tracker.models.JobPosition;
+import com.manageitout.candidate_tracker.verification.ApplicationVerification;
 
 class ApplicationControllerTest {
 
@@ -73,7 +75,10 @@ class ApplicationControllerTest {
 		}).when(applicationRepository).save(any(Application.class));
 
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new ApplicationController(applicationRepository, jobPositionRepository))
+				.standaloneSetup(new ApplicationController(
+						applicationRepository,
+						new ApplicationVerification(jobPositionRepository),
+						new CVRepository()))
 				.build();
 	}
 
