@@ -44,3 +44,18 @@
     font-size: 11px;
   }
 }
+
+@media (max-height: 650px) {
+  .topbar {
+    min-height: 42px;
+    padding: 0 16px;
+  }
+
+  .brand-logo {
+    width: 112px;
+  }
+
+  .topbar-note {
+    font-size: 10px;
+  }
+}
