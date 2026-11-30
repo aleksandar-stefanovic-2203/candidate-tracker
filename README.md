@@ -33,12 +33,13 @@ From the repository root, run the controller tests (these use mocked repositorie
 .\backend\mvnw.cmd -f backend\pom.xml '-Dtest=ApplicationControllerTest,JobPositionControllerTest' test
 ```
 
-To run the full backend test suite, start PostgreSQL first for the Spring application-context test:
+To run the full backend test suite:
 
 ```powershell
-docker compose up -d db
 .\backend\mvnw.cmd -f backend\pom.xml test
 ```
+
+The full test suite does not require PostgreSQL. The application-context test uses an in-memory H2 database and disables Flyway; this test configuration does not affect the PostgreSQL setup used when running the application.
 
 ### Frontend
 
