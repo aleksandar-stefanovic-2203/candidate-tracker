@@ -51,6 +51,14 @@ npm ci
 npm test
 ```
 
+For frontend development with live reload, run:
+
+```powershell
+npm start -- --port 4300
+```
+
+Open `http://localhost:4300`. The development server proxies API requests to `http://localhost:8080`. Port `4200` is used by the Docker Compose frontend by default.
+
 ## Run with Docker Compose
 
 Docker Compose starts PostgreSQL, applies the Flyway migrations, and builds and starts the Spring Boot API and Angular frontend. Requirements: Docker with the Compose plugin.
@@ -62,5 +70,13 @@ docker compose logs api frontend
 ```
 
 The frontend is available at `http://localhost:4200`, the API at `http://localhost:8080`, and PostgreSQL at `localhost:5432` by default. The frontend's Nginx server forwards `/api` requests to the API container. Set `FRONTEND_PORT`, `API_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, or `POSTGRES_PORT` in a `.env` file to override the ports and database settings; do not use the development password outside local development.
+
+The Docker frontend serves a static build and does not live-reload source changes. Rebuild and recreate it after frontend edits:
+
+```powershell
+docker compose up -d --build frontend
+```
+
+If the page still shows cached assets, hard-refresh the browser.
 
 Flyway migrations live in `backend/src/main/resources/db/migration` and are applied by the API at startup after PostgreSQL becomes healthy. To stop the services while retaining database data, run `docker compose down`. To also delete the local database volume, run `docker compose down -v`.
