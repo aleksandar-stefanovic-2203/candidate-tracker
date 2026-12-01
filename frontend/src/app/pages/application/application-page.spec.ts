@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApplicationPage } from './application-page';
+import { OneTimeRouteAccess } from '../../services/one-time-route-access';
 
 function readBlob(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -104,6 +105,7 @@ describe('ApplicationPage', () => {
     expect(fixture.nativeElement.querySelector('#consent-error')?.textContent).toContain(
       'Potvrdite saglasnost za obradu podataka.',
     );
+    expect(TestBed.inject(OneTimeRouteAccess).consumeOnce('application-confirmation')).toBe(false);
     httpTesting.expectNone('/api/applications');
   });
 
@@ -151,5 +153,33 @@ describe('ApplicationPage', () => {
     await fixture.whenStable();
 
     expect(navigationTarget).toBe('/application/confirmation');
+    expect(TestBed.inject(OneTimeRouteAccess).consumeOnce('application-confirmation')).toBe(true);
+  });
+
+  it('does not allow confirmation when submitting an application fails', async () => {
+    const fixture = TestBed.createComponent(ApplicationPage);
+    fixture.detectChanges();
+    httpTesting
+      .expectOne((request) => request.url === '/api/positions' && request.params.get('active') === 'true')
+      .flush([]);
+
+    fixture.componentInstance.applicationForm.patchValue({
+      name: 'Ana Anic',
+      email: 'ana@example.com',
+      phone_number: '+381601234567',
+      recommendation: 'Career site',
+      cv: new File(['%PDF-1.7'], 'resume.pdf', { type: 'application/pdf' }),
+      consent: true,
+    });
+
+    fixture.componentInstance.submitApplication();
+    httpTesting.expectOne('/api/applications').flush(
+      { message: 'Server error' },
+      { status: 500, statusText: 'Server Error' },
+    );
+    await fixture.whenStable();
+
+    expect(TestBed.inject(OneTimeRouteAccess).consumeOnce('application-confirmation')).toBe(false);
+    expect(navigationTarget).toBeNull();
   });
 });

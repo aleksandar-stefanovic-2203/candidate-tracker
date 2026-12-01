@@ -3,6 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import type { ApplicationSubmission } from '../../models/application.model';
 import type { JobPosition } from '../../models/job-position.model';
+import { OneTimeRouteAccess } from '../../services/one-time-route-access';
 import { ApplicationService } from '../../services/application.service';
 import { JobPositionService } from '../../services/job-position.service';
 import { PageHeader } from '../../shared/page-header/page-header';
@@ -16,6 +17,7 @@ import { ApplicationValidation } from '../../validation/application-validation';
 })
 export class ApplicationPage implements OnInit {
   private readonly applicationService = inject(ApplicationService);
+  private readonly routeAccess = inject(OneTimeRouteAccess);
   private readonly jobPositionService = inject(JobPositionService);
   private readonly router = inject(Router);
   readonly validation = new ApplicationValidation();
@@ -87,10 +89,22 @@ export class ApplicationPage implements OnInit {
 
   private handleSubmissionSuccess(): void {
     this.isSubmitting.set(false);
-    void this.router.navigateByUrl('/application/confirmation').catch((error: unknown) => {
-      console.error('Application was saved but confirmation navigation failed.', error);
-      this.submitError.set('Prijava je sačuvana, ali stranica potvrde nije mogla da se otvori.');
-    });
+    this.routeAccess.grantOnce('application-confirmation');
+    void this.router.navigateByUrl('/application/confirmation')
+      .then((navigated) => {
+        if (!navigated) {
+          this.handleConfirmationNavigationFailure();
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Application was saved but confirmation navigation failed.', error);
+        this.handleConfirmationNavigationFailure();
+      });
+  }
+
+  private handleConfirmationNavigationFailure(): void {
+    this.routeAccess.revoke('application-confirmation');
+    this.submitError.set('Prijava je sačuvana, ali stranica potvrde nije mogla da se otvori.');
   }
 
   private handleSubmissionError(error: unknown): void {
