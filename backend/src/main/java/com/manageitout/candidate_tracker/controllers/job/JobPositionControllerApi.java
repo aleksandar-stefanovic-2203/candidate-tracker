@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.controllers;
+package com.manageitout.candidate_tracker.controllers.job;
 
 import java.util.List;
 

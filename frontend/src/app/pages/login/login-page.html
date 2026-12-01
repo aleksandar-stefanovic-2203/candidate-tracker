@@ -1,0 +1,59 @@
+<div class="login-page">
+  <app-page-header note="Prijava zaposlenih"></app-page-header>
+
+  <main class="login-content">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="form-heading">
+        <span class="eyebrow">Zaposleni</span>
+        <h1 id="login-title">Dobro došli</h1>
+        <p>Prijavite se svojim korisničkim podacima.</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+        <div class="field">
+          <label for="email">Imejl adresa</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="username"
+            maxlength="254"
+            placeholder="ime@primer.com"
+            formControlName="email"
+            [attr.aria-invalid]="emailError() ? 'true' : null"
+            [attr.aria-describedby]="emailError() ? 'email-error' : null"
+            required
+          />
+          @if (emailError(); as error) {
+            <span id="email-error" class="field-error" role="alert">{{ error }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Lozinka</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            formControlName="password"
+            [attr.aria-invalid]="passwordError() ? 'true' : null"
+            [attr.aria-describedby]="passwordError() ? 'password-error' : null"
+            required
+          />
+          @if (passwordError(); as error) {
+            <span id="password-error" class="field-error" role="alert">{{ error }}</span>
+          }
+        </div>
+
+        @if (loginError()) {
+          <p class="form-error" role="alert">{{ loginError() }}</p>
+        }
+
+        <button class="submit-button" type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Prijavljujem...' : 'Prijavi se' }}
+        </button>
+      </form>
+    </section>
+  </main>
+</div>

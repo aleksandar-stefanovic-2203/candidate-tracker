@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.manageitout.candidate_tracker.controllers.employee.EmployeeController;
 import com.manageitout.candidate_tracker.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.models.Employee;
 

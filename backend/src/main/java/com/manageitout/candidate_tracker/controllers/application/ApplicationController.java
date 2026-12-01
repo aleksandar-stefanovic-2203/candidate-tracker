@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.controllers;
+package com.manageitout.candidate_tracker.controllers.application;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;

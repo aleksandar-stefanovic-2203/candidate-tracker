@@ -17,6 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.manageitout.candidate_tracker.controllers.job.JobPositionController;
 import com.manageitout.candidate_tracker.dao.JobPositionRepository;
 import com.manageitout.candidate_tracker.models.JobPosition;
 

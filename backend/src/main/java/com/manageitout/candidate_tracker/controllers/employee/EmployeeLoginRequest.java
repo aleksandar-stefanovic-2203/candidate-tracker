@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.controllers;
+package com.manageitout.candidate_tracker.controllers.employee;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

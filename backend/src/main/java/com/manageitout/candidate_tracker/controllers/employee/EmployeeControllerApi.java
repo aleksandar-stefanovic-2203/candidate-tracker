@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.controllers;
+package com.manageitout.candidate_tracker.controllers.employee;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
