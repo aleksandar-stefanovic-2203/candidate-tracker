@@ -45,11 +45,6 @@ public class ApplicationController implements ApplicationControllerApi {
 			Map<String, Object> form,
 			MultipartFile cv) {
 		VerifiedApplication verifiedApplication = applicationVerification.verifyApplication(form);
-		Application existing = applicationRepository
-				.findFirstByEmailIgnoreCase(verifiedApplication.email())
-				.orElse(null);
-		String previousCvStoredName = existing == null ? null : existing.getCvStoredName();
-
 		VerifiedCv verifiedCv = applicationVerification.verifyCv(cv);
 		String storedFilename = cvRepository.store(verifiedCv.contents());
 
@@ -69,7 +64,7 @@ public class ApplicationController implements ApplicationControllerApi {
 
 		Application saved;
 		try {
-			saved = applicationRepository.saveOrUpdateByEmail(application);
+			saved = applicationRepository.save(application);
 		} catch (RuntimeException exception) {
 			try {
 				cvRepository.delete(storedFilename);
@@ -79,11 +74,7 @@ public class ApplicationController implements ApplicationControllerApi {
 			throw exception;
 		}
 
-		if (previousCvStoredName != null) {
-			cvRepository.deleteReplaced(previousCvStoredName);
-		}
-		HttpStatus responseStatus = existing == null ? HttpStatus.CREATED : HttpStatus.OK;
-		return ResponseEntity.status(responseStatus)
+		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(Map.of(
 						"id", saved.getId(),
 						"status", saved.getStatus(),

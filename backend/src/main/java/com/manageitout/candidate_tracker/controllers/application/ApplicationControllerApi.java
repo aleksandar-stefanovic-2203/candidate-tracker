@@ -38,9 +38,9 @@ public interface ApplicationControllerApi {
 
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@Operation(
-			summary = "Submit or update an application",
+			summary = "Submit an application",
 			description = """
-					Submits a candidate application or replaces the existing application with the same email address.
+					Submits a new candidate application. Multiple applications may use the same email address.
 					The `application` part is JSON. Required fields are `name` (2-100 characters), `email` (valid
 					address, up to 254 characters), `phone_number` (6-20 characters), `recommendation`
 					(2-100 characters), and `consent_given_at` (ISO 8601 date-time). `job_position_id` and `message`
@@ -54,10 +54,6 @@ public interface ApplicationControllerApi {
 							schema = @Schema(implementation = OpenApiSchemas.ApplicationSubmissionForm.class),
 							encoding = @Encoding(name = "application", contentType = MediaType.APPLICATION_JSON_VALUE))))
 	@ApiResponses({
-			@ApiResponse(
-					responseCode = "200",
-					description = "Existing application updated",
-					content = @Content(schema = @Schema(implementation = OpenApiSchemas.ApplicationSubmissionResponse.class))),
 			@ApiResponse(
 					responseCode = "201",
 					description = "New application created",

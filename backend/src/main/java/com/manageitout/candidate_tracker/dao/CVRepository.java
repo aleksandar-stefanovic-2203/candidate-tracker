@@ -7,14 +7,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CVRepository {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(CVRepository.class);
 	private static final Path CV_DIRECTORY = Path.of("uploads").toAbsolutePath().normalize();
 
 	public String store(byte[] contents) {
@@ -42,18 +39,6 @@ public class CVRepository {
 		Path storedFile = resolveStoredFile(storedFilename);
 		if (storedFile != null) {
 			Files.deleteIfExists(storedFile);
-		}
-	}
-
-	public void deleteReplaced(String storedFilename) {
-		Path storedFile = resolveStoredFile(storedFilename);
-		if (storedFile == null) {
-			return;
-		}
-		try {
-			Files.deleteIfExists(storedFile);
-		} catch (IOException exception) {
-			LOGGER.warn("Could not remove replaced CV file {}", storedFile, exception);
 		}
 	}
 

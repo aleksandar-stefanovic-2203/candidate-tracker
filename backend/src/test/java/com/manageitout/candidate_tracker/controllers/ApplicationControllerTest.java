@@ -2,11 +2,9 @@ package com.manageitout.candidate_tracker.controllers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -19,12 +17,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -59,19 +55,23 @@ class ApplicationControllerTest {
 	private JobPositionRepository jobPositionRepository;
 	private MockMvc mockMvc;
 	private final List<String> uploadedCvNames = new CopyOnWriteArrayList<>();
+	private final List<Application> savedApplications = new CopyOnWriteArrayList<>();
 	private final AtomicInteger nextApplicationId = new AtomicInteger(100);
 
 	@BeforeEach
 	void setUp() {
-		applicationRepository = mock(ApplicationRepository.class, CALLS_REAL_METHODS);
+		applicationRepository = mock(ApplicationRepository.class);
 		jobPositionRepository = mock(JobPositionRepository.class);
-		doReturn(Optional.empty()).when(applicationRepository).findFirstByEmailIgnoreCase(anyString());
+		savedApplications.clear();
+		uploadedCvNames.clear();
+		nextApplicationId.set(100);
 		doAnswer(invocation -> {
 			Application application = invocation.getArgument(0);
 			if (application.getId() == null) {
 				application.setId(nextApplicationId.incrementAndGet());
 			}
 			uploadedCvNames.add(application.getCvStoredName());
+			savedApplications.add(application);
 			return application;
 		}).when(applicationRepository).save(any(Application.class));
 
@@ -186,24 +186,25 @@ class ApplicationControllerTest {
 	}
 
 	@Test
-	void submitApplicationAgainUpdatesExistingApplication() throws Exception {
-		Application existing = new Application();
-		existing.setId(12);
-		existing.setEmail(EMAIL);
-		existing.setCvStoredName("previous-" + UUID.randomUUID() + ".pdf");
-		existing.setStatus(ApplicationStatus.NEW);
-		existing.setReceivedAt(OffsetDateTime.parse(CONSENT_TIME));
-		doReturn(Optional.of(existing)).when(applicationRepository).findFirstByEmailIgnoreCase(EMAIL);
-		Map<String, Object> form = validApplication();
-		form.put("name", "Alex Updated");
-
-		submit(form, pdfFile())
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(12))
+	void submittingAgainWithSameEmailCreatesAnotherApplication() throws Exception {
+		submit(validApplication(), pdfFile())
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.id").value(101))
 				.andExpect(jsonPath("$.status").value(ApplicationStatus.NEW.name()));
 
-		assertThat(existing.getName()).isEqualTo("Alex Updated");
-		verify(applicationRepository).save(any(Application.class));
+		Map<String, Object> secondForm = validApplication();
+		secondForm.put("name", "Alex Candidate Again");
+		submit(secondForm, pdfFile())
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.id").value(102))
+				.andExpect(jsonPath("$.status").value(ApplicationStatus.NEW.name()));
+
+		assertThat(savedApplications).hasSize(2);
+		assertThat(savedApplications.get(0)).isNotSameAs(savedApplications.get(1));
+		assertThat(savedApplications.get(0).getEmail()).isEqualTo(EMAIL);
+		assertThat(savedApplications.get(1).getEmail()).isEqualTo(EMAIL);
+		assertThat(savedApplications.get(1).getName()).isEqualTo("Alex Candidate Again");
+		verify(applicationRepository, times(2)).save(any(Application.class));
 	}
 
 	private ResultActions submit(Map<String, Object> form, MockMultipartFile cv) throws Exception {
