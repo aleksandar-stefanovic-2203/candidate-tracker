@@ -1,6 +1,6 @@
 # Candidate Tracker
 
-Candidate Tracker is a web application for managing job applications from submission through review. Candidates apply for positions and submit their CVs through a public form; staff can review applications, update their statuses, and leave notes. The intended stack is Angular, Spring Boot, and PostgreSQL.
+Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API currently supports listing positions and applications, and submitting or updating an application by email. The intended stack is Angular, Spring Boot, and PostgreSQL.
 
 ## API
 
