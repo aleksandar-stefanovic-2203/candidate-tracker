@@ -1,6 +1,6 @@
 # Candidate Tracker
 
-Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API currently supports listing positions and applications, and submitting or updating an application by email. The intended stack is Angular, Spring Boot, and PostgreSQL.
+Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API currently supports listing positions and applications, submitting or updating an application by email, and employee login. The intended stack is Angular, Spring Boot, and PostgreSQL.
 
 ## API
 
@@ -16,8 +16,11 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | Method | Path | Request body | Access | Description |
 |---|---|---|---|---|
 | POST | `/api/applications` | `multipart/form-data` with an `application` part containing application details and a `cv` PDF file | public | Submit or update an application by email |
+| POST | `/api/employees/login` | JSON object with `email` and `password` | public | Authenticate an active employee |
 
 The `application` part uses `name`, `email`, `phone_number`, `recommendation`, and `consent_given_at`. `job_position_id` is optional; omit it or submit `null`/an empty value if no position is selected. `message` is also optional.
+
+Employee login accepts a JSON body with `email` and `password`. On success, it returns the employee's `id`, `name`, and `email`; invalid credentials or inactive accounts return `401`. The login endpoint does not issue a session or token.
 
 The applications endpoint returns an array of application records, including candidate contact details, application status, and job position (which may be `null`). These endpoints are currently public.
 

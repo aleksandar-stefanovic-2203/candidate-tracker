@@ -1,0 +1,118 @@
+package com.manageitout.candidate_tracker.controllers;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import com.manageitout.candidate_tracker.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.models.Employee;
+
+class EmployeeControllerTest {
+
+	private static final String EMAIL = "employee@example.com";
+	private static final String PASSWORD = "correct-password";
+
+	private EmployeeRepository employeeRepository;
+	private MockMvc mockMvc;
+	private PasswordEncoder passwordEncoder;
+
+	@BeforeEach
+	void setUp() {
+		employeeRepository = mock(EmployeeRepository.class);
+		passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+		mockMvc = MockMvcBuilders
+				.standaloneSetup(new EmployeeController(employeeRepository, passwordEncoder))
+				.build();
+	}
+
+	@Test
+	void loginReturnsEmployeeProfileWithoutPasswordHash() throws Exception {
+		Employee employee = employee();
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(employee));
+
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"correct-password"}
+						"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(12))
+				.andExpect(jsonPath("$.name").value("Alex Employee"))
+				.andExpect(jsonPath("$.email").value(EMAIL))
+				.andExpect(jsonPath("$.passwordHash").doesNotExist())
+				.andExpect(jsonPath("$.password_hash").doesNotExist());
+
+		verify(employeeRepository).findFirstByEmailIgnoreCase(EMAIL);
+	}
+
+	@Test
+	void loginRejectsIncorrectPassword() throws Exception {
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(employee()));
+
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"wrong-password"}
+						"""))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void loginRejectsInactiveEmployee() throws Exception {
+		Employee employee = employee();
+		employee.setActive(false);
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(employee));
+
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"correct-password"}
+						"""))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void loginRejectsUnknownEmail() throws Exception {
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.empty());
+
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"correct-password"}
+						"""))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void loginRejectsInvalidRequest() throws Exception {
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"not-an-email","password":""}
+						"""))
+				.andExpect(status().isBadRequest());
+	}
+
+	private Employee employee() {
+		Employee employee = new Employee();
+		employee.setId(12);
+		employee.setName("Alex Employee");
+		employee.setEmail(EMAIL);
+		employee.setPasswordHash(passwordEncoder.encode(PASSWORD));
+		employee.setActive(true);
+		return employee;
+	}
+}
