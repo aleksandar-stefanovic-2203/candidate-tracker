@@ -5,6 +5,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -134,6 +135,54 @@ class EmployeeControllerTest {
 				.andExpect(status().isNoContent());
 
 		mockMvc.perform(get("/api/employees/me").session(session))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void changePasswordUpdatesTheAuthenticatedEmployeesPassword() throws Exception {
+		Employee employee = employee();
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(employee));
+		MockHttpSession session = new MockHttpSession();
+		session.setAttribute("employeeId", 12);
+
+		mockMvc.perform(put("/api/employees/me/password")
+				.session(session)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"currentPassword":"correct-password","newPassword":"new-password-123"}
+						"""))
+				.andExpect(status().isNoContent());
+
+		verify(employeeRepository).save(employee);
+		org.junit.jupiter.api.Assertions.assertTrue(
+				passwordEncoder.matches("new-password-123", employee.getPasswordHash()));
+	}
+
+	@Test
+	void changePasswordRejectsAnIncorrectCurrentPassword() throws Exception {
+		Employee employee = employee();
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(employee));
+		MockHttpSession session = new MockHttpSession();
+		session.setAttribute("employeeId", 12);
+
+		mockMvc.perform(put("/api/employees/me/password")
+				.session(session)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"currentPassword":"wrong-password","newPassword":"new-password-123"}
+						"""))
+				.andExpect(status().isBadRequest());
+
+		org.mockito.Mockito.verify(employeeRepository, org.mockito.Mockito.never()).save(org.mockito.ArgumentMatchers.any());
+	}
+
+	@Test
+	void changePasswordRequiresAnEmployeeSession() throws Exception {
+		mockMvc.perform(put("/api/employees/me/password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"currentPassword":"correct-password","newPassword":"new-password-123"}
+						"""))
 				.andExpect(status().isUnauthorized());
 	}
 

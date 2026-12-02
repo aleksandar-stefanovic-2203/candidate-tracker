@@ -8,3 +8,8 @@ export interface EmployeeLoginResponse {
   name: string;
   email: string;
 }
+
+export interface EmployeePasswordChangeRequest {
+  currentPassword: string;
+  newPassword: string;
+}

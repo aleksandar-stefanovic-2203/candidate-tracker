@@ -1,6 +1,7 @@
 package com.manageitout.candidate_tracker.controllers.employee;
 
 import java.util.UUID;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -73,6 +74,40 @@ public class EmployeeController implements EmployeeControllerApi {
 		if (session != null) {
 			session.invalidate();
 		}
+		return ResponseEntity.noContent().build();
+	}
+
+	@Override
+	public ResponseEntity<Void> changePassword(
+			EmployeePasswordChangeRequest passwordChangeRequest,
+			HttpServletRequest httpRequest) {
+				
+		// TODO: Refactor!!! ----------------------------------------
+		HttpSession session = httpRequest.getSession(false);
+		if (session == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		Object employeeId = session.getAttribute(EMPLOYEE_SESSION_KEY);
+		if (!(employeeId instanceof Integer id)) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		Employee employee = employeeRepository.findById(id)
+				.filter(Employee::isActive)
+				.orElse(null);
+		if (employee == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+		// --------------------------------------------------------------------------
+
+		if (passwordChangeRequest.newPassword().getBytes(StandardCharsets.UTF_8).length > 72
+				|| !passwordEncoder.matches(passwordChangeRequest.currentPassword(), employee.getPasswordHash())) {
+			return ResponseEntity.badRequest().build();
+		}
+
+		employee.setPasswordHash(passwordEncoder.encode(passwordChangeRequest.newPassword()));
+		employeeRepository.save(employee);
 		return ResponseEntity.noContent().build();
 	}
 }

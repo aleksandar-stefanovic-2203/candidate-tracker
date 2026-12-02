@@ -1,1 +1,27 @@
-<section aria-label="Employee profile"></section>
+<section class="profile-page" aria-labelledby="profile-title">
+  <header class="profile-heading">
+    <div>
+      <h1 id="profile-title">Profil zaposlenog</h1>
+      <p>Podaci vašeg naloga</p>
+    </div>
+  </header>
+
+  @if (employee(); as profile) {
+    <dl class="profile-details">
+      <div>
+        <dt>Ime</dt>
+        <dd>{{ profile.name }}</dd>
+      </div>
+      <div>
+        <dt>Imejl</dt>
+        <dd>{{ profile.email }}</dd>
+      </div>
+    </dl>
+  } @else if (loadError(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  } @else {
+    <p class="loading-message">Učitavanje profila...</p>
+  }
+
+  <app-employee-password-change-form />
+</section>

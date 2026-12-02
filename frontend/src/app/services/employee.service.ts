@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
-import type { EmployeeLoginRequest, EmployeeLoginResponse } from '../models/employee.model';
+import type {
+  EmployeeLoginRequest,
+  EmployeeLoginResponse,
+  EmployeePasswordChangeRequest,
+} from '../models/employee.model';
 
 @Injectable({
   providedIn: 'root',
@@ -19,5 +23,9 @@ export class EmployeeService {
 
   logout(): Observable<void> {
     return this.http.post<void>('/api/employees/logout', {});
+  }
+
+  changePassword(request: EmployeePasswordChangeRequest): Observable<void> {
+    return this.http.put<void>('/api/employees/me/password', request);
   }
 }
