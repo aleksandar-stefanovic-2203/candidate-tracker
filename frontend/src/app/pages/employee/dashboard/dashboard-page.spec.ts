@@ -42,12 +42,154 @@ describe('EmployeeDashboardPage', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Alex Candidate');
-    expect(fixture.nativeElement.textContent).toContain('alex@example.com');
-    expect(fixture.nativeElement.textContent).toContain('+381601234567');
     expect(fixture.nativeElement.textContent).toContain('Software Engineer');
     expect(fixture.nativeElement.textContent).toContain('LinkedIn');
-    expect(fixture.nativeElement.textContent).toContain('Interested in the role');
-    expect(fixture.nativeElement.textContent).toContain('NEW');
+    expect(fixture.nativeElement.textContent).toContain('Nova prijava');
     expect(fixture.nativeElement.textContent).not.toContain('resume.pdf');
+    const tableHeaders = fixture.nativeElement.querySelector('thead')?.textContent;
+    expect(tableHeaders).toContain('Kandidat');
+    expect(tableHeaders).toContain('Pozicija');
+    expect(tableHeaders).toContain('Preporučio');
+    expect(tableHeaders).toContain('Datum prijema');
+    expect(tableHeaders).toContain('Status');
+    expect(fixture.nativeElement.querySelectorAll('thead th').length).toBe(5);
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('tbody tr td').length).toBe(5);
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).not.toContain('alex@example.com');
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).not.toContain('Interested in the role');
+  });
+
+  it('translates every application status', () => {
+    const component = TestBed.createComponent(EmployeeDashboardPage).componentInstance;
+
+    expect(component.statusLabel('NEW')).toBe('Nova prijava');
+    expect(component.statusLabel('INVITED')).toBe('Poziv poslat');
+    expect(component.statusLabel('ACCEPTED')).toBe('Prijava prihvaćena');
+    expect(component.statusLabel('REJECTED')).toBe('Prijava odbijena');
+    expect(component.statusLabel('POTENTIAL_CANDIDATE')).toBe('Potencijalni kandidat');
+  });
+
+  it('filters applications by status and position, and can clear filters', () => {
+    const fixture = TestBed.createComponent(EmployeeDashboardPage);
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/applications').flush([
+      {
+        id: 1,
+        name: 'New Candidate',
+        email: 'new@example.com',
+        phoneNumber: '+381601111111',
+        jobPosition: { id: 2, title: 'Software Engineer', active: true },
+        recommendation: 'LinkedIn',
+        cvOriginalName: 'new.pdf',
+        cvStoredName: 'new-stored.pdf',
+        cvSizeBytes: 1200,
+        message: null,
+        consentGivenAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-14T10:15:30Z',
+        status: 'NEW',
+      },
+      {
+        id: 2,
+        name: 'Accepted Candidate',
+        email: 'accepted@example.com',
+        phoneNumber: '+381602222222',
+        jobPosition: { id: 3, title: 'Product Designer', active: true },
+        recommendation: 'Referral',
+        cvOriginalName: 'accepted.pdf',
+        cvStoredName: 'accepted-stored.pdf',
+        cvSizeBytes: 1400,
+        message: null,
+        consentGivenAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-14T10:15:30Z',
+        status: 'ACCEPTED',
+      },
+      {
+        id: 3,
+        name: 'General Candidate',
+        email: 'general@example.com',
+        phoneNumber: '+381603333333',
+        jobPosition: null,
+        recommendation: 'Website',
+        cvOriginalName: 'general.pdf',
+        cvStoredName: 'general-stored.pdf',
+        cvSizeBytes: 1000,
+        message: null,
+        consentGivenAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-14T10:15:30Z',
+        status: 'NEW',
+      },
+    ]);
+    fixture.detectChanges();
+
+    const statusFilter = fixture.nativeElement.querySelectorAll('select')[0] as HTMLSelectElement;
+    statusFilter.value = 'ACCEPTED';
+    statusFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const positionFilter = fixture.nativeElement.querySelectorAll('select')[1] as HTMLSelectElement;
+    positionFilter.value = '3';
+    positionFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('Accepted Candidate');
+
+    positionFilter.value = '2';
+    positionFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nema prijava koje odgovaraju izabranim filterima.');
+    expect(fixture.nativeElement.querySelector('tbody')).toBeNull();
+
+    const clearButton = fixture.nativeElement.querySelector('.clear-filters') as HTMLButtonElement;
+    clearButton.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(3);
+  });
+
+  it('filters general applications separately from position-based applications', () => {
+    const fixture = TestBed.createComponent(EmployeeDashboardPage);
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/applications').flush([
+      {
+        id: 1,
+        name: 'General Candidate',
+        email: 'general@example.com',
+        phoneNumber: '+381603333333',
+        jobPosition: null,
+        recommendation: 'Website',
+        cvOriginalName: 'general.pdf',
+        cvStoredName: 'general-stored.pdf',
+        cvSizeBytes: 1000,
+        message: null,
+        consentGivenAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-14T10:15:30Z',
+        status: 'NEW',
+      },
+      {
+        id: 2,
+        name: 'Position Candidate',
+        email: 'position@example.com',
+        phoneNumber: '+381604444444',
+        jobPosition: { id: 3, title: 'Product Designer', active: true },
+        recommendation: 'Referral',
+        cvOriginalName: 'position.pdf',
+        cvStoredName: 'position-stored.pdf',
+        cvSizeBytes: 1400,
+        message: null,
+        consentGivenAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-14T10:15:30Z',
+        status: 'ACCEPTED',
+      },
+    ]);
+    fixture.detectChanges();
+
+    const positionFilter = fixture.nativeElement.querySelectorAll('select')[1] as HTMLSelectElement;
+    positionFilter.value = 'general';
+    positionFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('General Candidate');
   });
 });

@@ -1,6 +1,23 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import type { ApplicationRecord } from '../../../models/application.model';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import type { ApplicationRecord, ApplicationStatus } from '../../../models/application.model';
 import { ApplicationService } from '../../../services/application.service';
+
+const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  NEW: 'Nova prijava',
+  INVITED: 'Poziv poslat',
+  ACCEPTED: 'Prijava prihvaćena',
+  REJECTED: 'Prijava odbijena',
+  POTENTIAL_CANDIDATE: 'Potencijalni kandidat',
+};
+
+const APPLICATION_STATUSES: ApplicationStatus[] = [
+  'NEW',
+  'INVITED',
+  'ACCEPTED',
+  'REJECTED',
+  'POTENTIAL_CANDIDATE',
+];
+const GENERAL_APPLICATION_FILTER = 'general';
 
 @Component({
   selector: 'app-employee-dashboard-page',
@@ -13,6 +30,46 @@ export class EmployeeDashboardPage implements OnInit {
   readonly applications = signal<ApplicationRecord[]>([]);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly statusFilter = signal<ApplicationStatus | ''>('');
+  readonly positionFilter = signal('');
+  readonly statusOptions = APPLICATION_STATUSES.map((status) => ({
+    value: status,
+    label: APPLICATION_STATUS_LABELS[status],
+  }));
+  readonly positionOptions = computed(() => {
+    const options = new Map<string, string>();
+    let hasGeneralApplication = false;
+
+    for (const application of this.applications()) {
+      if (application.jobPosition) {
+        options.set(String(application.jobPosition.id), application.jobPosition.title);
+      } else {
+        hasGeneralApplication = true;
+      }
+    }
+
+    const positions = Array.from(options, ([value, label]) => ({ value, label }));
+    if (hasGeneralApplication) {
+      positions.push({ value: GENERAL_APPLICATION_FILTER, label: 'Generalna prijava' });
+    }
+
+    return positions.sort((left, right) => left.label.localeCompare(right.label, 'sr-RS'));
+  });
+  readonly filteredApplications = computed(() => {
+    const status = this.statusFilter();
+    const position = this.positionFilter();
+
+    return this.applications().filter((application) => {
+      const matchesStatus = !status || application.status === status;
+      const matchesPosition =
+        !position ||
+        (position === GENERAL_APPLICATION_FILTER
+          ? application.jobPosition === null
+          : String(application.jobPosition?.id) === position);
+
+      return matchesStatus && matchesPosition;
+    });
+  });
 
   ngOnInit(): void {
     this.applicationService.getApplications().subscribe({
@@ -38,5 +95,25 @@ export class EmployeeDashboardPage implements OnInit {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(date);
+  }
+
+  statusLabel(status: ApplicationStatus): string {
+    return APPLICATION_STATUS_LABELS[status];
+  }
+
+  setStatusFilter(event: Event): void {
+    const value = (event.target as HTMLSelectElement | null)?.value ?? '';
+    this.statusFilter.set(APPLICATION_STATUSES.find((status) => status === value) ?? '');
+  }
+
+  setPositionFilter(event: Event): void {
+    const value = (event.target as HTMLSelectElement | null)?.value ?? '';
+    const isPositionOption = this.positionOptions().some((option) => option.value === value);
+    this.positionFilter.set(value === '' || isPositionOption ? value : '');
+  }
+
+  clearFilters(): void {
+    this.statusFilter.set('');
+    this.positionFilter.set('');
   }
 }

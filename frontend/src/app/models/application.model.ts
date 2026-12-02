@@ -14,6 +14,13 @@ export interface ApplicationSubmissionResponse {
   received_at: string;
 }
 
+export type ApplicationStatus =
+  | 'NEW'
+  | 'INVITED'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'POTENTIAL_CANDIDATE';
+
 export interface ApplicationRecord {
   id: number;
   name: string;
@@ -31,5 +38,5 @@ export interface ApplicationRecord {
   message: string | null;
   consentGivenAt: string;
   receivedAt: string;
-  status: string;
+  status: ApplicationStatus;
 }
