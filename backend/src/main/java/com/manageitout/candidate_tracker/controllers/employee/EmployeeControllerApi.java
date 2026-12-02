@@ -7,8 +7,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,5 +29,15 @@ public interface EmployeeControllerApi {
 			@ApiResponse(responseCode = "400", description = "Login request is invalid"),
 			@ApiResponse(responseCode = "401", description = "Email or password is invalid")
 	})
-	ResponseEntity<EmployeeLoginResponse> login(@Valid @RequestBody EmployeeLoginRequest request);
+	ResponseEntity<EmployeeLoginResponse> login(
+			@Valid @RequestBody EmployeeLoginRequest request,
+			HttpServletRequest httpRequest);
+
+	@GetMapping("/me")
+	@Operation(summary = "Get the authenticated employee")
+	ResponseEntity<EmployeeLoginResponse> currentEmployee(HttpServletRequest httpRequest);
+
+	@PostMapping("/logout")
+	@Operation(summary = "Log out the current employee")
+	ResponseEntity<Void> logout(HttpServletRequest httpRequest);
 }

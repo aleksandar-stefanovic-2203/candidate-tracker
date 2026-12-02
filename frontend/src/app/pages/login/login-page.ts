@@ -3,7 +3,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EmployeeService } from '../../services/employee.service';
-import { OneTimeRouteAccess } from '../../services/one-time-route-access';
 import { PageHeader } from '../../shared/page-header/page-header';
 
 @Component({
@@ -14,7 +13,6 @@ import { PageHeader } from '../../shared/page-header/page-header';
 })
 export class LoginPage {
   private readonly employeeService = inject(EmployeeService);
-  private readonly routeAccess = inject(OneTimeRouteAccess);
   private readonly router = inject(Router);
 
   readonly loginForm = new FormGroup({
@@ -71,18 +69,15 @@ export class LoginPage {
   }
 
   private navigateToDashboard(): void {
-    this.routeAccess.grantOnce('employee-dashboard');
     void this.router.navigateByUrl('/dashboard').then((navigated) => {
       this.isSubmitting.set(false);
       if (!navigated) {
-        this.routeAccess.revoke('employee-dashboard');
         this.loginForm.enable({ emitEvent: false });
         this.loginError.set('Prijava je uspešna, ali stranica nije mogla da se otvori.');
       }
     }).catch((error: unknown) => {
       console.error('Employee login succeeded but dashboard navigation failed.', error);
       this.isSubmitting.set(false);
-      this.routeAccess.revoke('employee-dashboard');
       this.loginForm.enable({ emitEvent: false });
       this.loginError.set('Prijava je uspešna, ali stranica nije mogla da se otvori.');
     });

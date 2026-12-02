@@ -21,4 +21,4 @@ export class OneTimeRouteAccess {
   }
 }
 
-export type OneTimeRouteAccessKey = 'application-confirmation' | 'employee-dashboard';
+export type OneTimeRouteAccessKey = 'application-confirmation';

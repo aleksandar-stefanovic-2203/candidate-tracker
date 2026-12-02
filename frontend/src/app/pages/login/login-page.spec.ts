@@ -2,7 +2,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { OneTimeRouteAccess } from '../../services/one-time-route-access';
 import { LoginPage } from './login-page';
 
 describe('LoginPage', () => {
@@ -67,7 +66,6 @@ describe('LoginPage', () => {
     await fixture.whenStable();
 
     expect(navigationTarget).toBe('/dashboard');
-    expect(TestBed.inject(OneTimeRouteAccess).consumeOnce('employee-dashboard')).toBe(true);
   });
 
   it('shows a useful error when credentials are rejected', async () => {
@@ -89,6 +87,5 @@ describe('LoginPage', () => {
       'Imejl adresa ili lozinka nisu ispravni.',
     );
     expect(navigationTarget).toBeNull();
-    expect(TestBed.inject(OneTimeRouteAccess).consumeOnce('employee-dashboard')).toBe(false);
   });
 });

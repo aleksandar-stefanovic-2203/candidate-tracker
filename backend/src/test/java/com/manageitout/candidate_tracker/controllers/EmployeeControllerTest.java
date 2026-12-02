@@ -4,6 +4,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,7 +16,9 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.mock.web.MockHttpSession;
 
 import com.manageitout.candidate_tracker.controllers.employee.EmployeeController;
 import com.manageitout.candidate_tracker.dao.EmployeeRepository;
@@ -105,6 +108,33 @@ class EmployeeControllerTest {
 						{"email":"not-an-email","password":""}
 						"""))
 				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void loginCreatesSessionAndLogoutInvalidatesIt() throws Exception {
+		Employee employee = employee();
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(employee));
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(employee));
+
+		MvcResult loginResult = mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"correct-password"}
+						"""))
+				.andExpect(status().isOk())
+				.andReturn();
+
+		MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+
+		mockMvc.perform(get("/api/employees/me").session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(12));
+
+		mockMvc.perform(post("/api/employees/logout").session(session))
+				.andExpect(status().isNoContent());
+
+		mockMvc.perform(get("/api/employees/me").session(session))
+				.andExpect(status().isUnauthorized());
 	}
 
 	private Employee employee() {

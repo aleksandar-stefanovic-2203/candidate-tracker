@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { OneTimeRouteAccess } from '../services/one-time-route-access';
@@ -34,6 +36,8 @@ describe('one-time route guards', () => {
     await TestBed.configureTestingModule({
       imports: [ApplicationTestPage, LoginTestPage, ConfirmationTestPage, DashboardTestPage],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([
           { path: 'application', component: ApplicationTestPage },
           { path: 'login', component: LoginTestPage },
@@ -78,23 +82,28 @@ describe('one-time route guards', () => {
   it('redirects direct dashboard visits to employee login', async () => {
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/dashboard');
+    const navigation = harness.navigateByUrl('/dashboard');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/employees/me')
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    await navigation;
 
     expect(TestBed.inject(Router).url).toBe('/login');
     expect(harness.routeNativeElement?.textContent).toContain('Login');
   });
 
-  it('allows one dashboard visit after login, then blocks another visit', async () => {
-    TestBed.inject(OneTimeRouteAccess).grantOnce('employee-dashboard');
+  it('allows dashboard access for an authenticated session', async () => {
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/dashboard');
+    const navigation = harness.navigateByUrl('/dashboard');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/employees/me')
+      .flush({ id: 12, name: 'Employee', email: 'employee@example.com' });
+    await navigation;
+
     expect(TestBed.inject(Router).url).toBe('/dashboard');
     expect(harness.routeNativeElement?.textContent).toContain('Dashboard');
-
-    await harness.navigateByUrl('/login');
-    await harness.navigateByUrl('/dashboard');
-
-    expect(TestBed.inject(Router).url).toBe('/login');
   });
 });

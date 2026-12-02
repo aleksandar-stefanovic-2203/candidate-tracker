@@ -1,6 +1,6 @@
 # Candidate Tracker
 
-Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API currently supports listing positions and applications, creating applications, and employee login. The intended stack is Angular, Spring Boot, and PostgreSQL.
+Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API supports listing positions and applications, creating applications, and employee session management. The intended stack is Angular, Spring Boot, and PostgreSQL.
 
 ## API
 
@@ -10,6 +10,7 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 |---|---|---|---|---|
 | GET | `/api/positions` | Optional `active` boolean: `true` for active positions, `false` for inactive. If omitted, returns all positions. | public | List positions |
 | GET | `/api/applications` | — | public | List all applications |
+| GET | `/api/employees/me` | — | employee session | Get the signed-in employee |
 
 ### POST
 
@@ -17,15 +18,24 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 |---|---|---|---|---|
 | POST | `/api/applications` | `multipart/form-data` with an `application` part containing application details and a `cv` PDF file | public | Submit a new application |
 | POST | `/api/employees/login` | JSON object with `email` and `password` | public | Authenticate an active employee |
+| POST | `/api/employees/logout` | — | employee session (optional) | Invalidate the current employee session |
 
 The `application` part uses `name`, `email`, `phone_number`, `recommendation`, and `consent_given_at`. `job_position_id` is optional; omit it or submit `null`/an empty value if no position is selected. `message` is also optional.
 Every valid submission creates a separate application, even when the same email address has been used before.
 
-Employee login accepts a JSON body with `email` and `password`. On success, it returns the employee's `id`, `name`, and `email`; invalid credentials or inactive accounts return `401`. The login endpoint does not issue a session or token.
+Employee login accepts a JSON body with `email` and `password`. On success, it returns the employee's `id`, `name`, and `email`, and creates a server-side session identified by the `JSESSIONID` cookie. Invalid credentials or inactive accounts return `401`. The cookie is HTTP-only and uses `SameSite=Lax`; sessions expire after 30 minutes of inactivity. Send the cookie with subsequent employee requests.
+
+`GET /api/employees/me` returns the current employee's `id`, `name`, and `email`, or `401` if there is no valid employee session. `POST /api/employees/logout` invalidates the current session and returns `204 No Content`.
 
 The applications endpoint returns an array of application records, including candidate contact details, application status, and job position (which may be `null`). These endpoints are currently public.
 
 Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`; the raw OpenAPI JSON is at `http://localhost:8080/v3/api-docs`.
+
+## Frontend pages
+
+The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to the blank `/dashboard` page. The dashboard route checks the server-side session through `GET /api/employees/me`, so it remains accessible after a page refresh while the session is valid.
+
+The dashboard route guard is client-side navigation behavior. Any sensitive employee API operations must also validate the session on the server.
 
 ## Run tests
 
