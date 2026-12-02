@@ -1,0 +1,139 @@
+:host {
+  display: block;
+  color: #e6ecf8;
+}
+
+.applications-page {
+  width: min(100% - 40px, 1180px);
+  margin: 40px auto;
+}
+
+.page-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  color: #f0f4fc;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.page-heading p,
+.state-message {
+  margin: 0;
+  color: #bdc9df;
+  font-size: 13px;
+}
+
+.error-message {
+  color: #e27b88;
+}
+
+.application-list {
+  display: grid;
+  gap: 16px;
+}
+
+.application-card {
+  padding: 22px 24px;
+  border: 1px solid rgba(220, 227, 238, 0.16);
+  border-radius: 14px;
+  background: #0b1326;
+}
+
+.application-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.application-heading h2 {
+  margin: 0;
+  color: #f0f4fc;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.application-status {
+  padding: 6px 10px;
+  border: 1px solid rgba(141, 180, 255, 0.3);
+  border-radius: 999px;
+  color: #a9c5ff;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.application-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+}
+
+.application-details dt {
+  margin-bottom: 6px;
+  color: #bdc9df;
+  font-size: 11px;
+}
+
+.application-details dd {
+  margin: 0;
+  color: #f0f4fc;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.application-details a {
+  color: inherit;
+  text-decoration-color: rgba(189, 201, 223, 0.5);
+  text-underline-offset: 3px;
+}
+
+.application-details a:hover {
+  color: #a9c5ff;
+}
+
+.wide-detail {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .applications-page {
+    width: calc(100% - 32px);
+    margin: 28px auto;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .application-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .application-details {
+    grid-template-columns: 1fr;
+  }
+
+  .wide-detail {
+    grid-column: auto;
+  }
+}

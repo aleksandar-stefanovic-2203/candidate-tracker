@@ -94,7 +94,7 @@ public class EmployeeController implements EmployeeControllerApi {
 		}
 
 		Employee employee = employeeRepository.findById(id)
-				.filter(Employee::isActive)
+				.filter(foundEmployee -> foundEmployee.isActive())
 				.orElse(null);
 		if (employee == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

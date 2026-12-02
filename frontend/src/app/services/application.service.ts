@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
+  ApplicationRecord,
   ApplicationSubmission,
   ApplicationSubmissionResponse,
 } from '../models/application.model';
@@ -11,6 +12,10 @@ import type {
 })
 export class ApplicationService {
   private readonly http = inject(HttpClient);
+
+  getApplications(): Observable<ApplicationRecord[]> {
+    return this.http.get<ApplicationRecord[]>('/api/applications');
+  }
 
   submitApplication(
     application: ApplicationSubmission,

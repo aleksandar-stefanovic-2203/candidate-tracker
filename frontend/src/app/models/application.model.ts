@@ -13,3 +13,23 @@ export interface ApplicationSubmissionResponse {
   status: string;
   received_at: string;
 }
+
+export interface ApplicationRecord {
+  id: number;
+  name: string;
+  email: string;
+  phoneNumber: string;
+  jobPosition: {
+    id: number;
+    title: string;
+    active: boolean;
+  } | null;
+  recommendation: string;
+  cvOriginalName: string;
+  cvStoredName: string;
+  cvSizeBytes: number;
+  message: string | null;
+  consentGivenAt: string;
+  receivedAt: string;
+  status: string;
+}

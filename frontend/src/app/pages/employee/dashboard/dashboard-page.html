@@ -1,1 +1,54 @@
-<section aria-label="Employee dashboard"></section>
+<section class="applications-page" aria-labelledby="applications-title">
+  <header class="page-heading">
+    <h1 id="applications-title">Prijave kandidata</h1>
+    @if (!isLoading() && !loadError()) {
+      <p>Ukupno prijava: {{ applications().length }}</p>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <p class="state-message">Učitavanje prijava...</p>
+  } @else if (loadError(); as error) {
+    <p class="state-message error-message" role="alert">{{ error }}</p>
+  } @else if (applications().length === 0) {
+    <p class="state-message">Trenutno nema prijava.</p>
+  } @else {
+    <div class="application-list">
+      @for (application of applications(); track application.id) {
+        <article class="application-card">
+          <header class="application-heading">
+            <h2>{{ application.name }}</h2>
+            <span class="application-status">{{ application.status }}</span>
+          </header>
+
+          <dl class="application-details">
+            <div>
+              <dt>Email</dt>
+              <dd><a [href]="'mailto:' + application.email">{{ application.email }}</a></dd>
+            </div>
+            <div>
+              <dt>Broj telefona</dt>
+              <dd><a [href]="'tel:' + application.phoneNumber">{{ application.phoneNumber }}</a></dd>
+            </div>
+            <div>
+              <dt>Pozicija</dt>
+              <dd>{{ application.jobPosition?.title ?? 'Generalna prijava' }}</dd>
+            </div>
+            <div>
+              <dt>Preporuka</dt>
+              <dd>{{ application.recommendation }}</dd>
+            </div>
+            <div class="wide-detail">
+              <dt>Poruka kandidata</dt>
+              <dd>{{ application.message || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Primljena</dt>
+              <dd>{{ formatReceivedAt(application.receivedAt) }}</dd>
+            </div>
+          </dl>
+        </article>
+      }
+    </div>
+  }
+</section>

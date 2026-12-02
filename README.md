@@ -9,7 +9,7 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | Method | Path | Query params | Access | Description |
 |---|---|---|---|---|
 | GET | `/api/positions` | Optional `active` boolean: `true` for active positions, `false` for inactive. If omitted, returns all positions. | public | List positions |
-| GET | `/api/applications` | — | public | List all applications |
+| GET | `/api/applications` | — | employee session | List all applications |
 | GET | `/api/employees/me` | — | employee session | Get the signed-in employee |
 
 ### POST
@@ -35,13 +35,13 @@ Employee login accepts a JSON body with `email` and `password`. On success, it r
 
 Password changes require the current password and a new password of 8–72 characters. A successful change returns `204 No Content`; an incorrect current password returns `400`, and a missing or expired session returns `401`.
 
-The applications endpoint returns an array of application records, including candidate contact details, application status, and job position (which may be `null`). These endpoints are currently public.
+The applications endpoint returns all application records, including candidate contact details, application status, and job position (which may be `null`), and requires an active employee session. Candidate application submission remains public.
 
 Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`; the raw OpenAPI JSON is at `http://localhost:8080/v3/api-docs`.
 
 ## Frontend pages
 
-The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to `/employee/dashboard`. The employee area contains the `/employee/dashboard` and `/employee/profile` pages, with `/employee` redirecting to the dashboard. The profile page displays the signed-in employee's name and email, with the password-change form always visible below. Employee child routes check the server-side session through `GET /api/employees/me`.
+The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to `/employee/dashboard`, which displays all candidate applications without client-side filtering. The employee area contains the `/employee/dashboard` and `/employee/profile` pages, with `/employee` redirecting to the dashboard. The profile page displays the signed-in employee's name and email, with the password-change form always visible below. Employee child routes check the server-side session through `GET /api/employees/me`.
 
 The employee route guard is client-side navigation behavior. Any sensitive employee API operations must also validate the session on the server.
 

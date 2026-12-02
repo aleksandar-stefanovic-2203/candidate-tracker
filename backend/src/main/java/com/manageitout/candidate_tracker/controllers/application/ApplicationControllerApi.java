@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,14 +28,15 @@ import com.manageitout.candidate_tracker.openapi.OpenApiSchemas;
 public interface ApplicationControllerApi {
 
 	@GetMapping
-	@Operation(summary = "List applications", description = "Returns all submitted applications.")
+	@Operation(summary = "List applications", description = "Returns all submitted applications to an active employee.")
 	@ApiResponses({
 			@ApiResponse(
 					responseCode = "200",
 					description = "Applications returned",
-					content = @Content(array = @ArraySchema(schema = @Schema(implementation = Application.class))))
+					content = @Content(array = @ArraySchema(schema = @Schema(implementation = Application.class)))),
+			@ApiResponse(responseCode = "401", description = "Employee session is missing, expired, or inactive")
 	})
-	List<Application> getApplications();
+	ResponseEntity<List<Application>> getApplications(HttpServletRequest httpRequest);
 
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@Operation(

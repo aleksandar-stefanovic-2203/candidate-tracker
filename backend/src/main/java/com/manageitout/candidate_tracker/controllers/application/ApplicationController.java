@@ -13,31 +13,53 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.manageitout.candidate_tracker.dao.ApplicationRepository;
 import com.manageitout.candidate_tracker.dao.CVRepository;
+import com.manageitout.candidate_tracker.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.models.Application;
 import com.manageitout.candidate_tracker.models.ApplicationStatus;
 import com.manageitout.candidate_tracker.verification.ApplicationVerification;
 import com.manageitout.candidate_tracker.verification.ApplicationVerification.VerifiedApplication;
 import com.manageitout.candidate_tracker.verification.ApplicationVerification.VerifiedCv;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
 @RestController
 public class ApplicationController implements ApplicationControllerApi {
 
+	private static final String EMPLOYEE_SESSION_KEY = "employeeId";
 	private final ApplicationRepository applicationRepository;
+	private final EmployeeRepository employeeRepository;
 	private final ApplicationVerification applicationVerification;
 	private final CVRepository cvRepository;
 
 	public ApplicationController(
 			ApplicationRepository applicationRepository,
+			EmployeeRepository employeeRepository,
 			ApplicationVerification applicationVerification,
 			CVRepository cvRepository) {
 		this.applicationRepository = applicationRepository;
+		this.employeeRepository = employeeRepository;
 		this.applicationVerification = applicationVerification;
 		this.cvRepository = cvRepository;
 	}
 
 	@Override
-	public List<Application> getApplications() {
-		return applicationRepository.findAll();
+	public ResponseEntity<List<Application>> getApplications(HttpServletRequest httpRequest) {
+		// TODO: refactor!!!
+		HttpSession session = httpRequest.getSession(false);
+		if (session == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		Object employeeId = session.getAttribute(EMPLOYEE_SESSION_KEY);
+		if (!(employeeId instanceof Integer id)) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		return employeeRepository.findById(id)
+				.filter(employee -> employee != null && employee.isActive())
+				.map(employee -> ResponseEntity.ok(applicationRepository.findAll()))
+				.orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
 	}
 
 	@Override

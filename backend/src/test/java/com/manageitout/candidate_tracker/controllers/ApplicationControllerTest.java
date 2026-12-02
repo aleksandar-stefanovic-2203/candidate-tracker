@@ -28,6 +28,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -39,9 +40,11 @@ import tools.jackson.databind.json.JsonMapper;
 import com.manageitout.candidate_tracker.controllers.application.ApplicationController;
 import com.manageitout.candidate_tracker.dao.ApplicationRepository;
 import com.manageitout.candidate_tracker.dao.CVRepository;
+import com.manageitout.candidate_tracker.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.dao.JobPositionRepository;
 import com.manageitout.candidate_tracker.models.Application;
 import com.manageitout.candidate_tracker.models.ApplicationStatus;
+import com.manageitout.candidate_tracker.models.Employee;
 import com.manageitout.candidate_tracker.models.JobPosition;
 import com.manageitout.candidate_tracker.verification.ApplicationVerification;
 
@@ -52,6 +55,7 @@ class ApplicationControllerTest {
 	private static final String CONSENT_TIME = "2026-03-14T10:15:30Z";
 
 	private ApplicationRepository applicationRepository;
+	private EmployeeRepository employeeRepository;
 	private JobPositionRepository jobPositionRepository;
 	private MockMvc mockMvc;
 	private final List<String> uploadedCvNames = new CopyOnWriteArrayList<>();
@@ -61,6 +65,7 @@ class ApplicationControllerTest {
 	@BeforeEach
 	void setUp() {
 		applicationRepository = mock(ApplicationRepository.class);
+		employeeRepository = mock(EmployeeRepository.class);
 		jobPositionRepository = mock(JobPositionRepository.class);
 		savedApplications.clear();
 		uploadedCvNames.clear();
@@ -78,6 +83,7 @@ class ApplicationControllerTest {
 		mockMvc = MockMvcBuilders
 				.standaloneSetup(new ApplicationController(
 						applicationRepository,
+						employeeRepository,
 						new ApplicationVerification(jobPositionRepository),
 						new CVRepository()))
 				.build();
@@ -96,16 +102,53 @@ class ApplicationControllerTest {
 		Application application = new Application();
 		application.setId(7);
 		application.setName("Alex Candidate");
+		application.setEmail(EMAIL);
+		application.setPhoneNumber("+381601234567");
+		application.setJobPosition(position(2, true));
+		application.setRecommendation("LinkedIn");
+		application.setMessage("Interested in the role");
+		application.setReceivedAt(java.time.OffsetDateTime.parse("2026-03-14T10:15:30Z"));
+		application.setStatus(ApplicationStatus.NEW);
 		when(applicationRepository.findAll()).thenReturn(List.of(application));
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(activeEmployee()));
+		MockHttpSession session = employeeSession();
 
-		mockMvc.perform(get("/api/applications"))
+		mockMvc.perform(get("/api/applications").session(session))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(1))
 				.andExpect(jsonPath("$[0].id").value(7))
-				.andExpect(jsonPath("$[0].name").value("Alex Candidate"));
+				.andExpect(jsonPath("$[0].name").value("Alex Candidate"))
+				.andExpect(jsonPath("$[0].email").value(EMAIL))
+				.andExpect(jsonPath("$[0].phoneNumber").value("+381601234567"))
+				.andExpect(jsonPath("$[0].jobPosition.title").value("Software Engineer"))
+				.andExpect(jsonPath("$[0].recommendation").value("LinkedIn"))
+				.andExpect(jsonPath("$[0].message").value("Interested in the role"))
+				.andExpect(jsonPath("$[0].receivedAt").value("2026-03-14T10:15:30Z"))
+				.andExpect(jsonPath("$[0].status").value(ApplicationStatus.NEW.name()));
 
 		verify(applicationRepository).findAll();
 		verifyNoInteractions(jobPositionRepository);
+	}
+
+	@Test
+	void getApplicationsRejectsRequestsWithoutEmployeeSession() throws Exception {
+		mockMvc.perform(get("/api/applications"))
+				.andExpect(status().isUnauthorized());
+
+		verifyNoInteractions(applicationRepository);
+		verifyNoInteractions(employeeRepository);
+	}
+
+	@Test
+	void getApplicationsRejectsInactiveEmployees() throws Exception {
+		Employee employee = activeEmployee();
+		employee.setActive(false);
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(employee));
+
+		mockMvc.perform(get("/api/applications").session(employeeSession()))
+				.andExpect(status().isUnauthorized());
+
+		verifyNoInteractions(applicationRepository);
 	}
 
 	@Test
@@ -243,5 +286,18 @@ class ApplicationControllerTest {
 		position.setTitle("Software Engineer");
 		position.setActive(active);
 		return position;
+	}
+
+	private Employee activeEmployee() {
+		Employee employee = new Employee();
+		employee.setId(12);
+		employee.setActive(true);
+		return employee;
+	}
+
+	private MockHttpSession employeeSession() {
+		MockHttpSession session = new MockHttpSession();
+		session.setAttribute("employeeId", 12);
+		return session;
 	}
 }
