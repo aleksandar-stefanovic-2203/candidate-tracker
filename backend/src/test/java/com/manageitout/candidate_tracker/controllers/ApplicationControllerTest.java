@@ -46,6 +46,7 @@ import com.manageitout.candidate_tracker.models.Application;
 import com.manageitout.candidate_tracker.models.ApplicationStatus;
 import com.manageitout.candidate_tracker.models.Employee;
 import com.manageitout.candidate_tracker.models.JobPosition;
+import com.manageitout.candidate_tracker.security.SessionVerification;
 import com.manageitout.candidate_tracker.verification.ApplicationVerification;
 
 class ApplicationControllerTest {
@@ -83,7 +84,7 @@ class ApplicationControllerTest {
 		mockMvc = MockMvcBuilders
 				.standaloneSetup(new ApplicationController(
 						applicationRepository,
-						employeeRepository,
+						new SessionVerification(employeeRepository),
 						new ApplicationVerification(jobPositionRepository),
 						new CVRepository()))
 				.build();

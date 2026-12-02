@@ -24,6 +24,7 @@ import org.springframework.mock.web.MockHttpSession;
 import com.manageitout.candidate_tracker.controllers.employee.EmployeeController;
 import com.manageitout.candidate_tracker.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.models.Employee;
+import com.manageitout.candidate_tracker.security.SessionVerification;
 
 class EmployeeControllerTest {
 
@@ -39,7 +40,10 @@ class EmployeeControllerTest {
 		employeeRepository = mock(EmployeeRepository.class);
 		passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new EmployeeController(employeeRepository, passwordEncoder))
+				.standaloneSetup(new EmployeeController(
+						employeeRepository,
+						passwordEncoder,
+						new SessionVerification(employeeRepository)))
 				.build();
 	}
 

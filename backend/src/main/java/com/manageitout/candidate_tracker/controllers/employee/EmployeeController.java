@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.manageitout.candidate_tracker.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.models.Employee;
+import com.manageitout.candidate_tracker.security.SessionVerification;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -17,14 +18,18 @@ import jakarta.servlet.http.HttpSession;
 @RestController
 public class EmployeeController implements EmployeeControllerApi {
 
-	private static final String EMPLOYEE_SESSION_KEY = "employeeId";
 	private final EmployeeRepository employeeRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final SessionVerification sessionVerification;
 	private final String dummyPasswordHash;
 
-	public EmployeeController(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder) {
+	public EmployeeController(
+			EmployeeRepository employeeRepository,
+			PasswordEncoder passwordEncoder,
+			SessionVerification sessionVerification) {
 		this.employeeRepository = employeeRepository;
 		this.passwordEncoder = passwordEncoder;
+		this.sessionVerification = sessionVerification;
 		this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
 	}
 
@@ -44,25 +49,14 @@ public class EmployeeController implements EmployeeControllerApi {
 			oldSession.invalidate();
 		}
 		HttpSession session = httpRequest.getSession(true);
-		session.setAttribute(EMPLOYEE_SESSION_KEY, employee.getId());
+		session.setAttribute(SessionVerification.EMPLOYEE_SESSION_KEY, employee.getId());
 
 		return ResponseEntity.ok(new EmployeeLoginResponse(employee.getId(), employee.getName(), employee.getEmail()));
 	}
 
 	@Override
 	public ResponseEntity<EmployeeLoginResponse> currentEmployee(HttpServletRequest httpRequest) {
-		HttpSession session = httpRequest.getSession(false);
-		if (session == null) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
-
-		Object employeeId = session.getAttribute(EMPLOYEE_SESSION_KEY);
-		if (!(employeeId instanceof Integer id)) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
-
-		return employeeRepository.findById(id)
-				.filter(employee -> employee != null && employee.isActive())
+		return sessionVerification.verifyEmployeeSession(httpRequest)
 				.map(employee -> ResponseEntity.ok(
 						new EmployeeLoginResponse(employee.getId(), employee.getName(), employee.getEmail())))
 				.orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
@@ -81,25 +75,10 @@ public class EmployeeController implements EmployeeControllerApi {
 	public ResponseEntity<Void> changePassword(
 			EmployeePasswordChangeRequest passwordChangeRequest,
 			HttpServletRequest httpRequest) {
-				
-		// TODO: Refactor!!! ----------------------------------------
-		HttpSession session = httpRequest.getSession(false);
-		if (session == null) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
-
-		Object employeeId = session.getAttribute(EMPLOYEE_SESSION_KEY);
-		if (!(employeeId instanceof Integer id)) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
-
-		Employee employee = employeeRepository.findById(id)
-				.filter(foundEmployee -> foundEmployee.isActive())
-				.orElse(null);
+		Employee employee = sessionVerification.verifyEmployeeSession(httpRequest).orElse(null);
 		if (employee == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
-		// --------------------------------------------------------------------------
 
 		if (passwordChangeRequest.newPassword().getBytes(StandardCharsets.UTF_8).length > 72
 				|| !passwordEncoder.matches(passwordChangeRequest.currentPassword(), employee.getPasswordHash())) {
