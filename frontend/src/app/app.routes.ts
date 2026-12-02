@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
 import { ApplicationPage } from './pages/application/application-page';
 import { ApplicationConfirmationPage } from './pages/application-confirmation/application-confirmation-page';
-import { EmployeePage } from './pages/employee/employee-page';
-import { EmployeeDashboardPage } from './pages/employee/dashboard-page';
-import { EmployeeProfilePage } from './pages/employee/profile-page';
+import { EmployeePage } from './pages/employee/main/employee-page';
+import { EmployeeDashboardPage } from './pages/employee/dashboard/dashboard-page';
+import { EmployeeProfilePage } from './pages/employee/profile/profile-page';
 import { LoginPage } from './pages/login/login-page';
 import { applicationConfirmationGuard, employeePageGuard } from './guards/one-time-route.guard';
 

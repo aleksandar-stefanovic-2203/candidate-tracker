@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import type { EmployeeLoginResponse } from '../../models/employee.model';
-import { EmployeeService } from '../../services/employee.service';
-import { EmployeePasswordChangeForm } from './password-change-form';
+import type { EmployeeLoginResponse } from '../../../models/employee.model';
+import { EmployeeService } from '../../../services/employee.service';
+import { EmployeePasswordChangeForm } from '../password-change-form/password-change-form';
 
 @Component({
   selector: 'app-employee-profile-page',

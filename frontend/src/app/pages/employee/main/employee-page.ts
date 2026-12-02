@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { EmployeeNavigation } from '../../shared/employee-navigation/employee-navigation';
+import { EmployeeNavigation } from '../../../shared/employee-navigation/employee-navigation';
 
 @Component({
   selector: 'app-employee-page',
