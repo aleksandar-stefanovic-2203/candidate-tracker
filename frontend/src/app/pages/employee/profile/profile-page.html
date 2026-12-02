@@ -4,7 +4,19 @@
       <h1 id="profile-title">Profil zaposlenog</h1>
       <p>Podaci vašeg naloga</p>
     </div>
+    <button
+      class="logout-button"
+      type="button"
+      [disabled]="isLoggingOut()"
+      (click)="logout()"
+    >
+      {{ isLoggingOut() ? 'Odjava...' : 'Odjavi se' }}
+    </button>
   </header>
+
+  @if (logoutError(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
 
   @if (employee(); as profile) {
     <dl class="profile-details">
