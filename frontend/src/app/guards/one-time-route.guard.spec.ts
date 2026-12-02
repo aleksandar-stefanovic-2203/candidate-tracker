@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { OneTimeRouteAccess } from '../services/one-time-route-access';
-import { applicationConfirmationGuard, employeeDashboardGuard } from './one-time-route.guard';
+import { applicationConfirmationGuard, employeePageGuard } from './one-time-route.guard';
 
 @Component({
   standalone: true,
@@ -27,14 +27,34 @@ class ConfirmationTestPage {}
 
 @Component({
   standalone: true,
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
+})
+class EmployeeShellTestPage {}
+
+@Component({
+  standalone: true,
   template: 'Dashboard',
 })
-class DashboardTestPage {}
+class EmployeeDashboardTestPage {}
+
+@Component({
+  standalone: true,
+  template: 'Profile',
+})
+class EmployeeProfileTestPage {}
 
 describe('one-time route guards', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ApplicationTestPage, LoginTestPage, ConfirmationTestPage, DashboardTestPage],
+      imports: [
+        ApplicationTestPage,
+        LoginTestPage,
+        ConfirmationTestPage,
+        EmployeeShellTestPage,
+        EmployeeDashboardTestPage,
+        EmployeeProfileTestPage,
+      ],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -47,9 +67,14 @@ describe('one-time route guards', () => {
             canActivate: [applicationConfirmationGuard],
           },
           {
-            path: 'dashboard',
-            component: DashboardTestPage,
-            canActivate: [employeeDashboardGuard],
+            path: 'employee',
+            component: EmployeeShellTestPage,
+            canActivateChild: [employeePageGuard],
+            children: [
+              { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+              { path: 'dashboard', component: EmployeeDashboardTestPage },
+              { path: 'profile', component: EmployeeProfileTestPage },
+            ],
           },
         ]),
       ],
@@ -79,10 +104,10 @@ describe('one-time route guards', () => {
     expect(TestBed.inject(Router).url).toBe('/application');
   });
 
-  it('redirects direct dashboard visits to employee login', async () => {
+  it('redirects direct employee dashboard visits to employee login', async () => {
     const harness = await RouterTestingHarness.create();
 
-    const navigation = harness.navigateByUrl('/dashboard');
+    const navigation = harness.navigateByUrl('/employee/dashboard');
     await new Promise(resolve => setTimeout(resolve, 0));
     TestBed.inject(HttpTestingController)
       .expectOne('/api/employees/me')
@@ -93,17 +118,45 @@ describe('one-time route guards', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Login');
   });
 
-  it('allows dashboard access for an authenticated session', async () => {
+  it('allows employee dashboard access for an authenticated session', async () => {
     const harness = await RouterTestingHarness.create();
 
-    const navigation = harness.navigateByUrl('/dashboard');
+    const navigation = harness.navigateByUrl('/employee/dashboard');
     await new Promise(resolve => setTimeout(resolve, 0));
     TestBed.inject(HttpTestingController)
       .expectOne('/api/employees/me')
       .flush({ id: 12, name: 'Employee', email: 'employee@example.com' });
     await navigation;
 
-    expect(TestBed.inject(Router).url).toBe('/dashboard');
+    expect(TestBed.inject(Router).url).toBe('/employee/dashboard');
     expect(harness.routeNativeElement?.textContent).toContain('Dashboard');
+  });
+
+  it('redirects the employee root route to the dashboard', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    const navigation = harness.navigateByUrl('/employee');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/employees/me')
+      .flush({ id: 12, name: 'Employee', email: 'employee@example.com' });
+    await navigation;
+
+    expect(TestBed.inject(Router).url).toBe('/employee/dashboard');
+    expect(harness.routeNativeElement?.textContent).toContain('Dashboard');
+  });
+
+  it('allows employee profile access for an authenticated session', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    const navigation = harness.navigateByUrl('/employee/profile');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/employees/me')
+      .flush({ id: 12, name: 'Employee', email: 'employee@example.com' });
+    await navigation;
+
+    expect(TestBed.inject(Router).url).toBe('/employee/profile');
+    expect(harness.routeNativeElement?.textContent).toContain('Profile');
   });
 });

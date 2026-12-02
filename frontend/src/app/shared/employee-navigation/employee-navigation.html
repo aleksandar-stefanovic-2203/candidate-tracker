@@ -1,0 +1,27 @@
+<header class="topbar">
+  <a class="brand" routerLink="/employee" aria-label="Candidate Tracker početna strana">
+    <img
+      class="brand-logo"
+      src="/images/brand/logo-company-1024x333.png"
+      alt="Candidate Tracker"
+    />
+  </a>
+  <nav class="employee-nav" aria-label="Employee navigation">
+    <a
+      routerLink="/employee/dashboard"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Dashboard
+    </a>
+    <a
+      routerLink="/employee/profile"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Profile
+    </a>
+  </nav>
+</header>

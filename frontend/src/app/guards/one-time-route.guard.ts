@@ -22,7 +22,7 @@ export const applicationConfirmationGuard = createOneTimeRouteGuard(
   'application-confirmation',
   '/application',
 );
-export const employeeDashboardGuard: CanActivateFn = () => {
+export const employeePageGuard: CanActivateFn = () => {
   const employeeService = inject(EmployeeService);
   const router = inject(Router);
 

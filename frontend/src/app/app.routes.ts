@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { ApplicationPage } from './pages/application/application-page';
 import { ApplicationConfirmationPage } from './pages/application-confirmation/application-confirmation-page';
-import { DashboardPage } from './pages/dashboard/dashboard-page';
+import { EmployeePage } from './pages/employee/employee-page';
+import { EmployeeDashboardPage } from './pages/employee/dashboard-page';
+import { EmployeeProfilePage } from './pages/employee/profile-page';
 import { LoginPage } from './pages/login/login-page';
-import { applicationConfirmationGuard, employeeDashboardGuard } from './guards/one-time-route.guard';
+import { applicationConfirmationGuard, employeePageGuard } from './guards/one-time-route.guard';
 
 export const routes: Routes = [
   {
@@ -12,10 +14,27 @@ export const routes: Routes = [
     title: 'Prijava zaposlenih | Manage IT Out',
   },
   {
-    path: 'dashboard',
-    component: DashboardPage,
-    title: 'Dashboard | Manage IT Out',
-    canActivate: [employeeDashboardGuard],
+    path: 'employee',
+    component: EmployeePage,
+    title: 'Employee | Manage IT Out',
+    canActivateChild: [employeePageGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'dashboard',
+      },
+      {
+        path: 'dashboard',
+        component: EmployeeDashboardPage,
+        title: 'Dashboard | Manage IT Out',
+      },
+      {
+        path: 'profile',
+        component: EmployeeProfilePage,
+        title: 'Profile | Manage IT Out',
+      },
+    ],
   },
   { path: '',
     component: ApplicationPage,

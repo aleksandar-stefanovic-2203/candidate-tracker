@@ -48,7 +48,7 @@ describe('LoginPage', () => {
     httpTesting.expectNone('/api/employees/login');
   });
 
-  it('posts credentials and navigates to the dashboard after successful login', async () => {
+  it('posts credentials and navigates to the employee dashboard after successful login', async () => {
     const fixture = TestBed.createComponent(LoginPage);
     fixture.componentInstance.loginForm.setValue({
       email: 'employee@example.com',
@@ -65,7 +65,7 @@ describe('LoginPage', () => {
     request.flush({ id: 1, name: 'Employee', email: 'employee@example.com' });
     await fixture.whenStable();
 
-    expect(navigationTarget).toBe('/dashboard');
+    expect(navigationTarget).toBe('/employee/dashboard');
   });
 
   it('shows a useful error when credentials are rejected', async () => {

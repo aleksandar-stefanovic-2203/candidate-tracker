@@ -63,20 +63,20 @@ export class LoginPage {
     this.isSubmitting.set(true);
     this.loginForm.disable({ emitEvent: false });
     this.employeeService.login(credentials).subscribe({
-      next: () => this.navigateToDashboard(),
+      next: () => this.navigateToEmployeeDashboard(),
       error: (error: unknown) => this.handleLoginError(error),
     });
   }
 
-  private navigateToDashboard(): void {
-    void this.router.navigateByUrl('/dashboard').then((navigated) => {
+  private navigateToEmployeeDashboard(): void {
+    void this.router.navigateByUrl('/employee/dashboard').then((navigated) => {
       this.isSubmitting.set(false);
       if (!navigated) {
         this.loginForm.enable({ emitEvent: false });
         this.loginError.set('Prijava je uspešna, ali stranica nije mogla da se otvori.');
       }
     }).catch((error: unknown) => {
-      console.error('Employee login succeeded but dashboard navigation failed.', error);
+      console.error('Employee login succeeded but employee page navigation failed.', error);
       this.isSubmitting.set(false);
       this.loginForm.enable({ emitEvent: false });
       this.loginError.set('Prijava je uspešna, ali stranica nije mogla da se otvori.');

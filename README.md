@@ -23,7 +23,7 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 The `application` part uses `name`, `email`, `phone_number`, `recommendation`, and `consent_given_at`. `job_position_id` is optional; omit it or submit `null`/an empty value if no position is selected. `message` is also optional.
 Every valid submission creates a separate application, even when the same email address has been used before.
 
-Employee login accepts a JSON body with `email` and `password`. On success, it returns the employee's `id`, `name`, and `email`, and creates a server-side session identified by the `JSESSIONID` cookie. Invalid credentials or inactive accounts return `401`. The cookie is HTTP-only and uses `SameSite=Lax`; sessions expire after 30 minutes of inactivity. Send the cookie with subsequent employee requests.
+Employee login accepts a JSON body with `email` and `password`. On success, it returns the employee's `id`, `name`, and `email`, and creates a server-side session identified by the `JSESSIONID` cookie. Invalid credentials or inactive accounts return `401`. The cookie is HTTP-only and uses `SameSite=Lax`; sessions expire after 8 hours of inactivity. Send the cookie with subsequent employee requests.
 
 `GET /api/employees/me` returns the current employee's `id`, `name`, and `email`, or `401` if there is no valid employee session. `POST /api/employees/logout` invalidates the current session and returns `204 No Content`.
 
@@ -33,9 +33,9 @@ Interactive API documentation is available at `http://localhost:8080/swagger-ui.
 
 ## Frontend pages
 
-The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to the blank `/dashboard` page. The dashboard route checks the server-side session through `GET /api/employees/me`, so it remains accessible after a page refresh while the session is valid.
+The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to `/employee/dashboard`. The employee area contains the `/employee/dashboard` and `/employee/profile` pages, with `/employee` redirecting to the dashboard. Employee child routes check the server-side session through `GET /api/employees/me`.
 
-The dashboard route guard is client-side navigation behavior. Any sensitive employee API operations must also validate the session on the server.
+The employee route guard is client-side navigation behavior. Any sensitive employee API operations must also validate the session on the server.
 
 ## Run tests
 
