@@ -6,5 +6,10 @@
       alt="Candidate Tracker"
     />
   </a>
-  <span class="topbar-note">{{ note }}</span>
+  <div class="topbar-actions">
+    <span class="topbar-note">{{ note }}</span>
+    @if (showEmployeeLoginLink) {
+      <a class="employee-login-link" href="/login">Zaposlen si? Uloguj se ovde</a>
+    }
+  </div>
 </header>

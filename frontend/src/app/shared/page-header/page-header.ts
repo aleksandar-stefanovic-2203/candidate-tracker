@@ -7,4 +7,5 @@ import { Component, Input } from '@angular/core';
 })
 export class PageHeader {
   @Input({ required: true }) note!: string;
+  @Input() showEmployeeLoginLink = true;
 }
