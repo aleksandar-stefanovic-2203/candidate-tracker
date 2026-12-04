@@ -22,6 +22,12 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | POST | `/api/employees/login` | JSON object with `email` and `password` | public | Authenticate an active employee |
 | POST | `/api/employees/logout` | — | employee session (optional) | Invalidate the current employee session |
 
+### PATCH
+
+| Method | Path | Request body | Access | Description |
+|---|---|---|---|---|
+| PATCH | `/api/positions/{id}/active` | JSON object with an `active` boolean | employee session | Change a position's active status |
+
 ### PUT
 
 | Method | Path | Request body | Access | Description |
@@ -41,11 +47,13 @@ The applications endpoint returns all application records, including candidate c
 
 `GET /api/applications/{id}` returns one application or `404` if it does not exist. `GET /api/applications/{id}/cv` returns the associated PDF inline by default; add `?download=true` to return it as a download. Both endpoints require an active employee session, and the CV endpoint returns `404` if the application or its CV is missing.
 
+`PATCH /api/positions/{id}/active` accepts `{"active": true}` or `{"active": false}`, requires an active employee session, and returns the updated position. It returns `404` if the position does not exist.
+
 Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`; the raw OpenAPI JSON is at `http://localhost:8080/v3/api-docs`.
 
 ## Frontend pages
 
-The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to `/employee/dashboard`, which displays all candidate applications without client-side filtering. The employee area contains the `/employee/dashboard` and `/employee/profile` pages, with `/employee` redirecting to the dashboard. The profile page displays the signed-in employee's name and email, with the password-change form always visible below. Employee child routes check the server-side session through `GET /api/employees/me`.
+The candidate application form is available at `/`. Employees can sign in at `/login`; after a successful login, the app navigates to `/employee/dashboard`, which displays candidate applications. The employee area contains the `/employee/dashboard`, `/employee/positions`, and `/employee/profile` pages, with `/employee` redirecting to the dashboard. The positions page allows employees to activate or deactivate positions. The profile page displays the signed-in employee's name and email, with the password-change form always visible below. Employee child routes check the server-side session through `GET /api/employees/me`.
 
 The employee route guard is client-side navigation behavior. Any sensitive employee API operations must also validate the session on the server.
 

@@ -16,4 +16,8 @@ export class JobPositionService {
 
     return this.http.get<JobPosition[]>('/api/positions', { params: { active: String(active) } });
   }
+
+  updateActiveStatus(id: number, active: boolean): Observable<JobPosition> {
+    return this.http.patch<JobPosition>(`/api/positions/${id}/active`, { active });
+  }
 }

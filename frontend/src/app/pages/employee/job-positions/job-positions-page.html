@@ -1,0 +1,62 @@
+<section class="job-positions-page" aria-labelledby="job-positions-title">
+  <header class="page-heading">
+    <div>
+      <h1 id="job-positions-title">Pozicije</h1>
+      <p>Upravljajte dostupnošću pozicija za prijave.</p>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <p class="state-message">Učitavanje pozicija...</p>
+  } @else if (loadError(); as error) {
+    <p class="state-message error-message" role="alert">{{ error }}</p>
+  } @else if (sortedPositions().length === 0) {
+    <p class="state-message">Trenutno nema pozicija.</p>
+  } @else {
+    @if (updateError(); as error) {
+      <p class="state-message error-message" role="alert">{{ error }}</p>
+    }
+
+    <div class="table-scroll" role="region" aria-label="Lista pozicija" tabindex="0">
+      <table class="job-positions-table">
+        <caption class="visually-hidden">Pozicije i njihovi statusi</caption>
+        <thead>
+          <tr>
+            <th scope="col">Naziv pozicije</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (position of sortedPositions(); track position.id) {
+            <tr>
+              <td>{{ position.title }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="status-button"
+                  [class.active]="position.active"
+                  [class.inactive]="!position.active"
+                  [disabled]="isUpdating(position.id)"
+                  [attr.aria-pressed]="position.active"
+                  [attr.aria-label]="
+                    'Promeni status pozicije ' +
+                    position.title +
+                    ', trenutno ' +
+                    (position.active ? 'aktivna' : 'neaktivna')
+                  "
+                  (click)="toggleActiveStatus(position)"
+                >
+                  @if (isUpdating(position.id)) {
+                    Čuvanje...
+                  } @else {
+                    {{ position.active ? 'Aktivna' : 'Neaktivna' }}
+                  }
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
