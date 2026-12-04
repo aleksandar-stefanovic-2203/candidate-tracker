@@ -16,7 +16,7 @@ export const routes: Routes = [
   {
     path: 'employee',
     component: EmployeePage,
-    title: 'Employee | Manage IT Out',
+    title: 'Zaposleni | Manage IT Out',
     canActivateChild: [employeePageGuard],
     children: [
       {
@@ -27,12 +27,12 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: EmployeeDashboardPage,
-        title: 'Dashboard | Manage IT Out',
+        title: 'Prijave | Manage IT Out',
       },
       {
         path: 'profile',
         component: EmployeeProfilePage,
-        title: 'Profile | Manage IT Out',
+        title: 'Profil | Manage IT Out',
       },
     ],
   },

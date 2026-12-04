@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import type { ApplicationRecord, ApplicationStatus } from '../../../models/application.model';
 import { ApplicationService } from '../../../services/application.service';
+import type { JobPosition } from '../../../models/job-position.model';
+import { JobPositionService } from '../../../services/job-position.service';
 
 const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   NEW: 'Nova prijava',
@@ -26,10 +28,13 @@ const GENERAL_APPLICATION_FILTER = 'general';
 })
 export class EmployeeDashboardPage implements OnInit {
   private readonly applicationService = inject(ApplicationService);
+  private readonly jobPositionService = inject(JobPositionService);
 
   readonly applications = signal<ApplicationRecord[]>([]);
+  readonly positions = signal<JobPosition[]>([]);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly positionsLoadError = signal(false);
   readonly statusFilter = signal<ApplicationStatus | ''>('');
   readonly positionFilter = signal('');
   readonly statusOptions = APPLICATION_STATUSES.map((status) => ({
@@ -38,37 +43,55 @@ export class EmployeeDashboardPage implements OnInit {
   }));
   readonly positionOptions = computed(() => {
     const options = new Map<string, string>();
+    for (const position of this.positions()) {
+      options.set(String(position.id), position.title);
+    }
+
     let hasGeneralApplication = false;
 
     for (const application of this.applications()) {
-      if (application.jobPosition) {
-        options.set(String(application.jobPosition.id), application.jobPosition.title);
-      } else {
+      if (!application.jobPosition) {
         hasGeneralApplication = true;
       }
     }
 
-    const positions = Array.from(options, ([value, label]) => ({ value, label }));
+    const positions = Array.from(options, ([value, label]) => ({ value, label })).sort(
+      (left, right) => left.label.localeCompare(right.label, 'sr-RS'),
+    );
     if (hasGeneralApplication) {
-      positions.push({ value: GENERAL_APPLICATION_FILTER, label: 'Generalna prijava' });
+      positions.unshift({ value: GENERAL_APPLICATION_FILTER, label: 'Generalna prijava' });
     }
 
-    return positions.sort((left, right) => left.label.localeCompare(right.label, 'sr-RS'));
+    return positions;
   });
   readonly filteredApplications = computed(() => {
     const status = this.statusFilter();
     const position = this.positionFilter();
 
-    return this.applications().filter((application) => {
-      const matchesStatus = !status || application.status === status;
-      const matchesPosition =
-        !position ||
-        (position === GENERAL_APPLICATION_FILTER
-          ? application.jobPosition === null
-          : String(application.jobPosition?.id) === position);
+    return this.applications()
+      .filter((application) => {
+        const matchesStatus = !status || application.status === status;
+        const matchesPosition =
+          !position ||
+          (position === GENERAL_APPLICATION_FILTER
+            ? application.jobPosition === null
+            : String(application.jobPosition?.id) === position);
 
-      return matchesStatus && matchesPosition;
-    });
+        return matchesStatus && matchesPosition;
+      })
+      .sort((left, right) => {
+        const leftReceivedAt = Date.parse(left.receivedAt);
+        const rightReceivedAt = Date.parse(right.receivedAt);
+
+        if (Number.isNaN(leftReceivedAt)) {
+          return Number.isNaN(rightReceivedAt) ? 0 : 1;
+        }
+        if (Number.isNaN(rightReceivedAt)) {
+          return -1;
+        }
+
+        return rightReceivedAt - leftReceivedAt;
+      });
   });
 
   ngOnInit(): void {
@@ -81,6 +104,14 @@ export class EmployeeDashboardPage implements OnInit {
         console.error('Unable to load applications.', error);
         this.loadError.set('Prijave trenutno nije moguće učitati.');
         this.isLoading.set(false);
+      },
+    });
+
+    this.jobPositionService.getJobPositions().subscribe({
+      next: (positions) => this.positions.set(positions),
+      error: (error: unknown) => {
+        console.error('Unable to load job positions.', error);
+        this.positionsLoadError.set(true);
       },
     });
   }

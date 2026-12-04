@@ -33,6 +33,9 @@
           }
         </select>
       </label>
+      @if (positionsLoadError()) {
+        <p class="state-message error-message" role="alert">Pozicije trenutno nije moguće učitati.</p>
+      }
     </div>
 
     @if (filteredApplications().length === 0) {

@@ -20,6 +20,10 @@ describe('EmployeeDashboardPage', () => {
     const fixture = TestBed.createComponent(EmployeeDashboardPage);
     fixture.detectChanges();
 
+    httpTesting.expectOne('/api/positions').flush([
+      { id: 2, title: 'Software Engineer', active: true },
+      { id: 4, title: 'QA Engineer', active: false },
+    ]);
     const request = httpTesting.expectOne('/api/applications');
     expect(request.request.method).toBe('GET');
     request.flush([
@@ -43,6 +47,7 @@ describe('EmployeeDashboardPage', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Alex Candidate');
     expect(fixture.nativeElement.textContent).toContain('Software Engineer');
+    expect(fixture.nativeElement.querySelectorAll('select')[1].textContent).toContain('QA Engineer');
     expect(fixture.nativeElement.textContent).toContain('LinkedIn');
     expect(fixture.nativeElement.textContent).toContain('Nova prijava');
     expect(fixture.nativeElement.textContent).not.toContain('resume.pdf');
@@ -73,6 +78,11 @@ describe('EmployeeDashboardPage', () => {
     const fixture = TestBed.createComponent(EmployeeDashboardPage);
     fixture.detectChanges();
 
+    httpTesting.expectOne('/api/positions').flush([
+      { id: 2, title: 'Software Engineer', active: true },
+      { id: 3, title: 'Product Designer', active: true },
+      { id: 4, title: 'QA Engineer', active: false },
+    ]);
     httpTesting.expectOne('/api/applications').flush([
       {
         id: 1,
@@ -86,7 +96,7 @@ describe('EmployeeDashboardPage', () => {
         cvSizeBytes: 1200,
         message: null,
         consentGivenAt: '2026-03-14T10:15:30Z',
-        receivedAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-15T10:15:30Z',
         status: 'NEW',
       },
       {
@@ -116,11 +126,18 @@ describe('EmployeeDashboardPage', () => {
         cvSizeBytes: 1000,
         message: null,
         consentGivenAt: '2026-03-14T10:15:30Z',
-        receivedAt: '2026-03-14T10:15:30Z',
+        receivedAt: '2026-03-16T10:15:30Z',
         status: 'NEW',
       },
     ]);
     fixture.detectChanges();
+
+    expect(
+      Array.from(
+        fixture.nativeElement.querySelectorAll('tbody tr td:first-child'),
+        (cell: HTMLTableCellElement) => cell.textContent?.trim(),
+      ),
+    ).toEqual(['General Candidate', 'New Candidate', 'Accepted Candidate']);
 
     const statusFilter = fixture.nativeElement.querySelectorAll('select')[0] as HTMLSelectElement;
     statusFilter.value = 'ACCEPTED';
@@ -140,6 +157,11 @@ describe('EmployeeDashboardPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Nema prijava koje odgovaraju izabranim filterima.');
     expect(fixture.nativeElement.querySelector('tbody')).toBeNull();
 
+    positionFilter.value = '4';
+    positionFilter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nema prijava koje odgovaraju izabranim filterima.');
+
     const clearButton = fixture.nativeElement.querySelector('.clear-filters') as HTMLButtonElement;
     clearButton.click();
     fixture.detectChanges();
@@ -150,6 +172,10 @@ describe('EmployeeDashboardPage', () => {
     const fixture = TestBed.createComponent(EmployeeDashboardPage);
     fixture.detectChanges();
 
+    httpTesting.expectOne('/api/positions').flush([
+      { id: 3, title: 'Product Designer', active: true },
+      { id: 4, title: 'Account Manager', active: true },
+    ]);
     httpTesting.expectOne('/api/applications').flush([
       {
         id: 1,
@@ -185,6 +211,12 @@ describe('EmployeeDashboardPage', () => {
     fixture.detectChanges();
 
     const positionFilter = fixture.nativeElement.querySelectorAll('select')[1] as HTMLSelectElement;
+    expect(Array.from(positionFilter.options, (option) => option.textContent)).toEqual([
+      'Sve pozicije',
+      'Generalna prijava',
+      'Account Manager',
+      'Product Designer',
+    ]);
     positionFilter.value = 'general';
     positionFilter.dispatchEvent(new Event('change'));
     fixture.detectChanges();

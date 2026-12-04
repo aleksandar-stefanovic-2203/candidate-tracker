@@ -9,6 +9,10 @@ import type { JobPosition } from '../models/job-position.model';
 export class JobPositionService {
   private readonly http = inject(HttpClient);
 
+  getJobPositions(): Observable<JobPosition[]> {
+    return this.http.get<JobPosition[]>('/api/positions');
+  }
+
   getActiveJobPositions(): Observable<JobPosition[]> {
     return this.http.get<JobPosition[]>('/api/positions', { params: { active: 'true' } });
   }
