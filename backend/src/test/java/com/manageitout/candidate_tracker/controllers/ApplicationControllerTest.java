@@ -153,6 +153,50 @@ class ApplicationControllerTest {
 	}
 
 	@Test
+	void getApplicationByIdReturnsApplication() throws Exception {
+		Application application = new Application();
+		application.setId(7);
+		application.setName("Alex Candidate");
+		application.setEmail(EMAIL);
+		application.setPhoneNumber("+381601234567");
+		application.setJobPosition(position(2, true));
+		application.setRecommendation("LinkedIn");
+		application.setReceivedAt(java.time.OffsetDateTime.parse("2026-03-14T10:15:30Z"));
+		application.setStatus(ApplicationStatus.NEW);
+		when(applicationRepository.findById(7)).thenReturn(Optional.of(application));
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(activeEmployee()));
+
+		mockMvc.perform(get("/api/applications/7").session(employeeSession()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(7))
+				.andExpect(jsonPath("$.name").value("Alex Candidate"))
+				.andExpect(jsonPath("$.email").value(EMAIL))
+				.andExpect(jsonPath("$.jobPosition.title").value("Software Engineer"));
+
+		verify(applicationRepository).findById(7);
+	}
+
+	@Test
+	void getApplicationByIdReturnsNotFoundWhenApplicationDoesNotExist() throws Exception {
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(activeEmployee()));
+		when(applicationRepository.findById(999)).thenReturn(Optional.empty());
+
+		mockMvc.perform(get("/api/applications/999").session(employeeSession()))
+				.andExpect(status().isNotFound());
+
+		verify(applicationRepository).findById(999);
+	}
+
+	@Test
+	void getApplicationByIdRejectsRequestsWithoutEmployeeSession() throws Exception {
+		mockMvc.perform(get("/api/applications/7"))
+				.andExpect(status().isUnauthorized());
+
+		verifyNoInteractions(applicationRepository);
+		verifyNoInteractions(employeeRepository);
+	}
+
+	@Test
 	void submitApplicationCreatesFirstApplication() throws Exception {
 		submit(validApplication(), pdfFile())
 				.andExpect(status().isCreated())

@@ -49,6 +49,15 @@ public class ApplicationController implements ApplicationControllerApi {
 	}
 
 	@Override
+	public ResponseEntity<Application> getApplicationById(int id, HttpServletRequest httpRequest) {
+		return sessionVerification.verifyEmployeeSession(httpRequest)
+				.map(employee -> applicationRepository.findById(id)
+						.<ResponseEntity<Application>>map(ResponseEntity::ok)
+						.orElseGet(() -> ResponseEntity.notFound().build()))
+				.orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+	}
+
+	@Override
 	public ResponseEntity<Map<String, Object>> submitApplication(
 			Map<String, Object> form,
 			MultipartFile cv) {

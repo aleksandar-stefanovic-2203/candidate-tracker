@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import type { ApplicationRecord, ApplicationStatus } from '../../../models/application.model';
 import { ApplicationService } from '../../../services/application.service';
 import type { JobPosition } from '../../../models/job-position.model';
@@ -29,6 +30,7 @@ const GENERAL_APPLICATION_FILTER = 'general';
 export class EmployeeDashboardPage implements OnInit {
   private readonly applicationService = inject(ApplicationService);
   private readonly jobPositionService = inject(JobPositionService);
+  private readonly router = inject(Router);
 
   readonly applications = signal<ApplicationRecord[]>([]);
   readonly positions = signal<JobPosition[]>([]);
@@ -135,6 +137,10 @@ export class EmployeeDashboardPage implements OnInit {
 
   statusLabel(status: ApplicationStatus): string {
     return APPLICATION_STATUS_LABELS[status];
+  }
+
+  openApplicationDetails(applicationId: number): void {
+    void this.router.navigate(['/employee/dashboard/application-details', applicationId]);
   }
 
   setSearchQuery(event: Event): void {

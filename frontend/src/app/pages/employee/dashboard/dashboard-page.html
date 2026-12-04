@@ -68,7 +68,13 @@
           </thead>
           <tbody>
             @for (application of filteredApplications(); track application.id) {
-              <tr>
+              <tr
+                tabindex="0"
+                [attr.aria-label]="'Otvori detalje prijave za ' + application.name"
+                (click)="openApplicationDetails(application.id)"
+                (keydown.enter)="openApplicationDetails(application.id)"
+                (keydown.space)="openApplicationDetails(application.id); $event.preventDefault()"
+              >
                 <td>{{ application.name }}</td>
                 <td>{{ application.jobPosition?.title ?? 'Generalna prijava' }}</td>
                 <td>{{ application.recommendation }}</td>

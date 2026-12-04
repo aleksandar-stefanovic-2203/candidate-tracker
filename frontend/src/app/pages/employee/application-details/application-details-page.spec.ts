@@ -1,0 +1,69 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ApplicationDetailsPage } from './application-details-page';
+
+describe('ApplicationDetailsPage', () => {
+  let httpTesting: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ApplicationDetailsPage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '42' }) } },
+        },
+      ],
+    }).compileComponents();
+    httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpTesting.verify());
+
+  it('loads and displays the application identified by the route parameter', () => {
+    const fixture = TestBed.createComponent(ApplicationDetailsPage);
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/applications/42').flush({
+      id: 42,
+      name: 'Alex Candidate',
+      email: 'alex@example.com',
+      phoneNumber: '+381602222222',
+      jobPosition: { id: 3, title: 'Product Designer', active: true },
+      recommendation: 'Referral',
+      cvOriginalName: 'resume.pdf',
+      cvStoredName: 'stored-cv.pdf',
+      cvSizeBytes: 2400,
+      message: 'Interested in the role',
+      consentGivenAt: '2026-03-14T10:15:30Z',
+      receivedAt: '2026-03-15T10:15:30Z',
+      status: 'ACCEPTED',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Alex Candidate');
+    expect(fixture.nativeElement.textContent).toContain('alex@example.com');
+    expect(fixture.nativeElement.textContent).toContain('+381602222222');
+    expect(fixture.nativeElement.textContent).toContain('Product Designer');
+    expect(fixture.nativeElement.textContent).toContain('Prijava prihvaćena');
+    expect(fixture.nativeElement.textContent).toContain('resume.pdf');
+    expect(fixture.nativeElement.textContent).toContain('Interested in the role');
+  });
+
+  it('shows a not-found message when the application ID does not exist', () => {
+    const fixture = TestBed.createComponent(ApplicationDetailsPage);
+    fixture.detectChanges();
+
+    httpTesting
+      .expectOne('/api/applications/42')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Prijava nije pronađena.');
+  });
+});

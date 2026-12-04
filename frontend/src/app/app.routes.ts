@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { ApplicationPage } from './pages/application/application-page';
 import { ApplicationConfirmationPage } from './pages/application-confirmation/application-confirmation-page';
+import { ApplicationDetailsPage } from './pages/employee/application-details/application-details-page';
 import { EmployeePage } from './pages/employee/main/employee-page';
 import { EmployeeDashboardPage } from './pages/employee/dashboard/dashboard-page';
 import { EmployeeProfilePage } from './pages/employee/profile/profile-page';
@@ -28,6 +29,11 @@ export const routes: Routes = [
         path: 'dashboard',
         component: EmployeeDashboardPage,
         title: 'Prijave | Manage IT Out',
+      },
+      {
+        path: 'dashboard/application-details/:id',
+        component: ApplicationDetailsPage,
+        title: 'Detalji prijave | Manage IT Out',
       },
       {
         path: 'profile',

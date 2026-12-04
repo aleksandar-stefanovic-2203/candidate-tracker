@@ -17,6 +17,10 @@ export class ApplicationService {
     return this.http.get<ApplicationRecord[]>('/api/applications');
   }
 
+  getApplicationById(id: number): Observable<ApplicationRecord> {
+    return this.http.get<ApplicationRecord>(`/api/applications/${id}`);
+  }
+
   submitApplication(
     application: ApplicationSubmission,
     cv: File,
