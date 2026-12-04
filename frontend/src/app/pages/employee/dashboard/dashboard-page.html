@@ -15,6 +15,16 @@
   } @else {
     <div class="application-filters" aria-label="Filteri prijava">
       <label>
+        Pretraga po imenu
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="setSearchQuery($event)"
+          placeholder="Ime kandidata"
+        />
+      </label>
+
+      <label>
         Status
         <select [value]="statusFilter()" (change)="setStatusFilter($event)">
           <option value="">Svi statusi</option>

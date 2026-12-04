@@ -35,6 +35,7 @@ export class EmployeeDashboardPage implements OnInit {
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly positionsLoadError = signal(false);
+  readonly searchQuery = signal('');
   readonly statusFilter = signal<ApplicationStatus | ''>('');
   readonly positionFilter = signal('');
   readonly statusOptions = APPLICATION_STATUSES.map((status) => ({
@@ -65,11 +66,15 @@ export class EmployeeDashboardPage implements OnInit {
     return positions;
   });
   readonly filteredApplications = computed(() => {
+    const query = this.searchQuery().trim().toLocaleLowerCase('sr-RS');
     const status = this.statusFilter();
     const position = this.positionFilter();
 
     return this.applications()
       .filter((application) => {
+        const matchesSearch =
+          !query ||
+          application.name.toLocaleLowerCase('sr-RS').includes(query);
         const matchesStatus = !status || application.status === status;
         const matchesPosition =
           !position ||
@@ -77,7 +82,7 @@ export class EmployeeDashboardPage implements OnInit {
             ? application.jobPosition === null
             : String(application.jobPosition?.id) === position);
 
-        return matchesStatus && matchesPosition;
+        return matchesSearch && matchesStatus && matchesPosition;
       })
       .sort((left, right) => {
         const leftReceivedAt = Date.parse(left.receivedAt);
@@ -132,6 +137,11 @@ export class EmployeeDashboardPage implements OnInit {
     return APPLICATION_STATUS_LABELS[status];
   }
 
+  setSearchQuery(event: Event): void {
+    const value = (event.target as HTMLInputElement | null)?.value ?? '';
+    this.searchQuery.set(value);
+  }
+
   setStatusFilter(event: Event): void {
     const value = (event.target as HTMLSelectElement | null)?.value ?? '';
     this.statusFilter.set(APPLICATION_STATUSES.find((status) => status === value) ?? '');
@@ -144,6 +154,7 @@ export class EmployeeDashboardPage implements OnInit {
   }
 
   clearFilters(): void {
+    this.searchQuery.set('');
     this.statusFilter.set('');
     this.positionFilter.set('');
   }
