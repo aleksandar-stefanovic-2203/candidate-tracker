@@ -30,7 +30,7 @@ export class ApplicationPage implements OnInit {
   submitError = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.jobPositionService.getActiveJobPositions().subscribe({
+    this.jobPositionService.getJobPositions(true).subscribe({
       next: (positions) => {
         this.positions.set(positions);
         this.positionsLoading.set(false);
