@@ -1,6 +1,6 @@
 # Candidate Tracker
 
-Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API supports listing positions and applications, creating applications, and employee session management. The intended stack is Angular, Spring Boot, and PostgreSQL.
+Candidate Tracker is a web application for receiving job applications. Candidates apply for positions and submit their CVs through a public form. The API supports listing positions and applications, retrieving individual applications and CVs, creating applications, and employee session management. The intended stack is Angular, Spring Boot, and PostgreSQL.
 
 ## API
 
@@ -10,6 +10,8 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 |---|---|---|---|---|
 | GET | `/api/positions` | Optional `active` boolean: `true` for active positions, `false` for inactive. If omitted, returns all positions. | public | List positions |
 | GET | `/api/applications` | — | employee session | List all applications |
+| GET | `/api/applications/{id}` | — | employee session | Get one application by ID |
+| GET | `/api/applications/{id}/cv` | Optional `download` boolean: defaults to `false` for inline preview; set to `true` to download the PDF. | employee session | Preview or download an application's CV |
 | GET | `/api/employees/me` | — | employee session | Get the signed-in employee |
 
 ### POST
@@ -36,6 +38,8 @@ Employee login accepts a JSON body with `email` and `password`. On success, it r
 Password changes require the current password and a new password of 8–72 characters. A successful change returns `204 No Content`; an incorrect current password returns `400`, and a missing or expired session returns `401`.
 
 The applications endpoint returns all application records, including candidate contact details, application status, and job position (which may be `null`), and requires an active employee session. Candidate application submission remains public.
+
+`GET /api/applications/{id}` returns one application or `404` if it does not exist. `GET /api/applications/{id}/cv` returns the associated PDF inline by default; add `?download=true` to return it as a download. Both endpoints require an active employee session, and the CV endpoint returns `404` if the application or its CV is missing.
 
 Interactive API documentation is available at `http://localhost:8080/swagger-ui.html`; the raw OpenAPI JSON is at `http://localhost:8080/v3/api-docs`.
 

@@ -5,10 +5,16 @@
     <p class="state-message error-message" role="alert">{{ error }}</p>
   } @else if (application(); as record) {
     <header class="details-heading">
-      <a class="back-link" routerLink="/employee/dashboard">Nazad na prijave</a>
+      <a
+        class="back-link"
+        routerLink="/employee/dashboard"
+        aria-label="Nazad na prijave"
+        title="Nazad na prijave"
+      >
+        <span aria-hidden="true"><</span>
+      </a>
       <div class="candidate-heading">
         <div>
-          <p class="application-id">Prijava #{{ record.id }}</p>
           <h1 id="application-details-title">{{ record.name }}</h1>
           <p class="position-title">{{ record.jobPosition?.title ?? 'Generalna prijava' }}</p>
         </div>
