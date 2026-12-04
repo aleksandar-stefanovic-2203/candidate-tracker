@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { ApplicationRecord, ApplicationStatus } from '../../../models/application.model';
 import { ApplicationService } from '../../../services/application.service';
@@ -21,10 +22,13 @@ const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
 export class ApplicationDetailsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly applicationService = inject(ApplicationService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   readonly application = signal<ApplicationRecord | null>(null);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly cvPreviewUrl = signal<SafeResourceUrl | null>(null);
+  readonly cvDownloadUrl = signal<string | null>(null);
 
   ngOnInit(): void {
     const rawId = this.route.snapshot.paramMap.get('id');
@@ -38,6 +42,10 @@ export class ApplicationDetailsPage implements OnInit {
     this.applicationService.getApplicationById(applicationId).subscribe({
       next: (application) => {
         this.application.set(application);
+        this.cvPreviewUrl.set(
+          this.sanitizer.bypassSecurityTrustResourceUrl(`/api/applications/${applicationId}/cv`),
+        );
+        this.cvDownloadUrl.set(`/api/applications/${applicationId}/cv?download=true`);
         this.isLoading.set(false);
       },
       error: (error: unknown) => {
@@ -66,5 +74,16 @@ export class ApplicationDetailsPage implements OnInit {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(date);
+  }
+
+  formatFileSize(sizeBytes: number): string {
+    if (sizeBytes < 1024) {
+      return `${sizeBytes} B`;
+    }
+    if (sizeBytes < 1024 * 1024) {
+      return `${(sizeBytes / 1024).toFixed(1)} KB`;
+    }
+
+    return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 }

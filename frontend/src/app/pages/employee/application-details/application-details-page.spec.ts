@@ -53,6 +53,10 @@ describe('ApplicationDetailsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Prijava prihvaćena');
     expect(fixture.nativeElement.textContent).toContain('resume.pdf');
     expect(fixture.nativeElement.textContent).toContain('Interested in the role');
+    expect(fixture.nativeElement.querySelector('iframe')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('.download-button')?.getAttribute('href'),
+    ).toBe('/api/applications/42/cv?download=true');
   });
 
   it('shows a not-found message when the application ID does not exist', () => {

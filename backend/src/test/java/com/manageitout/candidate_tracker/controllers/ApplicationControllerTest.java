@@ -197,6 +197,56 @@ class ApplicationControllerTest {
 	}
 
 	@Test
+	void getApplicationCvReturnsInlinePdfAndSupportsDownload() throws Exception {
+		CVRepository files = new CVRepository();
+		String storedFilename = files.store(PDF_CONTENT);
+		uploadedCvNames.add(storedFilename);
+		Application application = new Application();
+		application.setId(7);
+		application.setCvOriginalName("resume.pdf");
+		application.setCvStoredName(storedFilename);
+		when(applicationRepository.findById(7)).thenReturn(Optional.of(application));
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(activeEmployee()));
+		MockHttpSession session = employeeSession();
+
+		mockMvc.perform(get("/api/applications/7/cv").session(session))
+				.andExpect(status().isOk())
+				.andExpect(result -> {
+					assertThat(result.getResponse().getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
+					assertThat(result.getResponse().getContentAsByteArray()).containsExactly(PDF_CONTENT);
+					assertThat(result.getResponse().getHeader("Content-Disposition")).contains("inline");
+				});
+		mockMvc.perform(get("/api/applications/7/cv")
+				.param("download", "true")
+				.session(session))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertThat(result.getResponse().getHeader("Content-Disposition"))
+						.contains("attachment"));
+
+		verify(applicationRepository, times(2)).findById(7);
+	}
+
+	@Test
+	void getApplicationCvRejectsRequestsWithoutEmployeeSession() throws Exception {
+		mockMvc.perform(get("/api/applications/7/cv"))
+				.andExpect(status().isUnauthorized());
+
+		verifyNoInteractions(applicationRepository);
+		verifyNoInteractions(employeeRepository);
+	}
+
+	@Test
+	void getApplicationCvReturnsNotFoundWhenApplicationIsMissing() throws Exception {
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(activeEmployee()));
+		when(applicationRepository.findById(999)).thenReturn(Optional.empty());
+
+		mockMvc.perform(get("/api/applications/999/cv").session(employeeSession()))
+				.andExpect(status().isNotFound());
+
+		verify(applicationRepository).findById(999);
+	}
+
+	@Test
 	void submitApplicationCreatesFirstApplication() throws Exception {
 		submit(validApplication(), pdfFile())
 				.andExpect(status().isCreated())

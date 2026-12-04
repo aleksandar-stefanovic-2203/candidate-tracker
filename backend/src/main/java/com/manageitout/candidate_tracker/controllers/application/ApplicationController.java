@@ -1,12 +1,17 @@
 package com.manageitout.candidate_tracker.controllers.application;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -55,6 +60,33 @@ public class ApplicationController implements ApplicationControllerApi {
 						.<ResponseEntity<Application>>map(ResponseEntity::ok)
 						.orElseGet(() -> ResponseEntity.notFound().build()))
 				.orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+	}
+
+	@Override
+	public ResponseEntity<byte[]> getApplicationCv(int id, boolean download, HttpServletRequest httpRequest) {
+		if (sessionVerification.verifyEmployeeSession(httpRequest).isEmpty()) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		Optional<Application> application = applicationRepository.findById(id);
+		if (application.isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+
+		Application applicationRecord = application.get();
+		Optional<byte[]> contents = cvRepository.findContents(applicationRecord.getCvStoredName());
+		if (contents.isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+
+		String dispositionType = download ? "attachment" : "inline";
+		ContentDisposition contentDisposition = ContentDisposition.builder(dispositionType)
+				.filename(applicationRecord.getCvOriginalName(), StandardCharsets.UTF_8)
+				.build();
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_PDF);
+		headers.setContentDisposition(contentDisposition);
+		return ResponseEntity.ok().headers(headers).body(contents.get());
 	}
 
 	@Override

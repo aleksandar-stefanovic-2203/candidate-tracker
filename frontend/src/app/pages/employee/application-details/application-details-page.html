@@ -1,60 +1,73 @@
 <section class="application-details-page" aria-labelledby="application-details-title">
-  <header class="details-heading">
-    <div>
-      <h1 id="application-details-title">Detalji prijave</h1>
-      @if (application(); as record) {
-        <p>Prijava broj {{ record.id }}</p>
-      }
-    </div>
-    <a class="back-link" routerLink="/employee/dashboard">Nazad na prijave</a>
-  </header>
-
   @if (isLoading()) {
     <p class="state-message">Učitavanje prijave...</p>
   } @else if (loadError(); as error) {
     <p class="state-message error-message" role="alert">{{ error }}</p>
   } @else if (application(); as record) {
-    <dl class="application-details">
-      <div>
-        <dt>Kandidat</dt>
-        <dd>{{ record.name }}</dd>
+    <header class="details-heading">
+      <a class="back-link" routerLink="/employee/dashboard">Nazad na prijave</a>
+      <div class="candidate-heading">
+        <div>
+          <p class="application-id">Prijava #{{ record.id }}</p>
+          <h1 id="application-details-title">{{ record.name }}</h1>
+          <p class="position-title">{{ record.jobPosition?.title ?? 'Generalna prijava' }}</p>
+        </div>
+        <span class="application-status">{{ statusLabel(record.status) }}</span>
       </div>
-      <div>
-        <dt>Imejl</dt>
-        <dd><a [href]="'mailto:' + record.email">{{ record.email }}</a></dd>
-      </div>
-      <div>
-        <dt>Telefon</dt>
-        <dd><a [href]="'tel:' + record.phoneNumber">{{ record.phoneNumber }}</a></dd>
-      </div>
-      <div>
-        <dt>Pozicija</dt>
-        <dd>{{ record.jobPosition?.title ?? 'Generalna prijava' }}</dd>
-      </div>
-      <div>
-        <dt>Status</dt>
-        <dd><span class="application-status">{{ statusLabel(record.status) }}</span></dd>
-      </div>
-      <div>
-        <dt>Preporučio</dt>
-        <dd>{{ record.recommendation }}</dd>
-      </div>
-      <div>
-        <dt>Datum prijema</dt>
-        <dd>{{ formatDate(record.receivedAt) }}</dd>
-      </div>
-      <div>
-        <dt>CV</dt>
-        <dd>{{ record.cvOriginalName }} ({{ record.cvSizeBytes }} B)</dd>
-      </div>
-      <div>
-        <dt>Poruka</dt>
-        <dd class="message">{{ record.message || 'Nije navedena.' }}</dd>
-      </div>
-      <div>
-        <dt>Datum saglasnosti</dt>
-        <dd>{{ formatDate(record.consentGivenAt) }}</dd>
-      </div>
-    </dl>
+    </header>
+
+    <div class="details-grid">
+      <section class="details-card" aria-labelledby="candidate-info-title">
+        <h2 id="candidate-info-title">Podaci kandidata</h2>
+        <dl class="application-details">
+          <div>
+            <dt>Imejl</dt>
+            <dd><a [href]="'mailto:' + record.email">{{ record.email }}</a></dd>
+          </div>
+          <div>
+            <dt>Telefon</dt>
+            <dd><a [href]="'tel:' + record.phoneNumber">{{ record.phoneNumber }}</a></dd>
+          </div>
+          <div>
+            <dt>Preporučio</dt>
+            <dd>{{ record.recommendation }}</dd>
+          </div>
+          <div>
+            <dt>Datum prijema</dt>
+            <dd>{{ formatDate(record.receivedAt) }}</dd>
+          </div>
+          <div>
+            <dt>Datum saglasnosti</dt>
+            <dd>{{ formatDate(record.consentGivenAt) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="details-card message-card" aria-labelledby="candidate-message-title">
+        <h2 id="candidate-message-title">Poruka kandidata</h2>
+        <p>{{ record.message || 'Kandidat nije uneo poruku.' }}</p>
+      </section>
+    </div>
+
+    <section class="cv-card" aria-labelledby="cv-title">
+      <header class="cv-heading">
+        <div>
+          <h2 id="cv-title">Biografija</h2>
+          <p>{{ record.cvOriginalName }} <span>·</span> {{ formatFileSize(record.cvSizeBytes) }}</p>
+        </div>
+        @if (cvDownloadUrl(); as downloadUrl) {
+          <a class="download-button" [href]="downloadUrl" [attr.download]="record.cvOriginalName">
+            Preuzmi CV
+          </a>
+        }
+      </header>
+      @if (cvPreviewUrl(); as previewUrl) {
+        <iframe
+          class="cv-viewer"
+          [src]="previewUrl"
+          [title]="'Pregled CV-a kandidata ' + record.name"
+        ></iframe>
+      }
+    </section>
   }
 </section>

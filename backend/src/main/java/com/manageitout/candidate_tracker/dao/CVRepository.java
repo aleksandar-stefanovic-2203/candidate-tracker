@@ -3,8 +3,10 @@ package com.manageitout.candidate_tracker.dao;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -33,6 +35,21 @@ public class CVRepository {
 			throw new UncheckedIOException("Could not store uploaded CV", exception);
 		}
 		return storedFilename;
+	}
+
+	public Optional<byte[]> findContents(String storedFilename) {
+		Path storedFile = storedFilename == null ? null : resolveStoredFile(storedFilename);
+		if (storedFile == null) {
+			return Optional.empty();
+		}
+
+		try {
+			return Optional.of(Files.readAllBytes(storedFile));
+		} catch (NoSuchFileException exception) {
+			return Optional.empty();
+		} catch (IOException exception) {
+			throw new UncheckedIOException("Could not read stored CV", exception);
+		}
 	}
 
 	public void delete(String storedFilename) throws IOException {

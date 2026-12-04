@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Encoding;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -51,6 +53,26 @@ public interface ApplicationControllerApi {
 	})
 	ResponseEntity<Application> getApplicationById(
 			@PathVariable int id,
+			HttpServletRequest httpRequest);
+
+	@GetMapping("/{id}/cv")
+	@Operation(
+			summary = "Get an application CV",
+			description = "Returns an application's CV inline, or as an attachment when download=true.")
+	@ApiResponses({
+			@ApiResponse(
+					responseCode = "200",
+					description = "CV returned",
+					content = @Content(
+							mediaType = MediaType.APPLICATION_PDF_VALUE,
+							schema = @Schema(type = "string", format = "binary"))),
+			@ApiResponse(responseCode = "401", description = "Employee session is missing, expired, or inactive"),
+			@ApiResponse(responseCode = "404", description = "Application or CV was not found")
+	})
+	ResponseEntity<byte[]> getApplicationCv(
+			@PathVariable int id,
+			@Parameter(description = "When true, returns the CV as a downloadable attachment.")
+			@RequestParam(defaultValue = "false") boolean download,
 			HttpServletRequest httpRequest);
 
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
