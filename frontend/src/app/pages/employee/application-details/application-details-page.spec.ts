@@ -60,6 +60,16 @@ describe('ApplicationDetailsPage', () => {
         employeeName: 'Employee',
       },
     ]);
+    httpTesting.expectOne('/api/applications/42/status-history').flush([
+      {
+        id: 8,
+        oldStatus: 'NEW',
+        newStatus: 'ACCEPTED',
+        changedAt: '2026-03-16T11:15:30Z',
+        employeeId: 12,
+        employeeName: 'Employee',
+      },
+    ]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Alex Candidate');
@@ -71,6 +81,12 @@ describe('ApplicationDetailsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Interested in the role');
     expect(fixture.nativeElement.textContent).toContain('Zakazan razgovor sledeće nedelje.');
     expect(fixture.nativeElement.textContent).toContain('Employee');
+    expect(
+      (fixture.nativeElement.querySelector('.status-selector select') as HTMLSelectElement).value,
+    ).toBe('ACCEPTED');
+    expect(fixture.nativeElement.textContent).toContain('Nova prijava');
+    expect(fixture.nativeElement.textContent).toContain('Prijava prihvaćena');
+    expect(fixture.nativeElement.textContent).toContain('Istorija statusa');
     expect(
       Array.from(
         fixture.nativeElement.querySelectorAll('.note-message'),
@@ -115,6 +131,7 @@ describe('ApplicationDetailsPage', () => {
       status: 'NEW',
     });
     httpTesting.expectOne('/api/applications/42/notes').flush([]);
+    httpTesting.expectOne('/api/applications/42/status-history').flush([]);
     fixture.detectChanges();
 
     const textarea = fixture.nativeElement.querySelector('#note-message') as HTMLTextAreaElement;
@@ -138,5 +155,69 @@ describe('ApplicationDetailsPage', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Pozvati kandidata sutra.');
+  });
+
+  it('updates the application status and reloads status history', () => {
+    const fixture = TestBed.createComponent(ApplicationDetailsPage);
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/applications/42').flush({
+      id: 42,
+      name: 'Alex Candidate',
+      email: 'alex@example.com',
+      phoneNumber: '+381602222222',
+      jobPosition: null,
+      recommendation: 'Referral',
+      cvOriginalName: 'resume.pdf',
+      cvStoredName: 'stored-cv.pdf',
+      cvSizeBytes: 2400,
+      message: null,
+      consentGivenAt: '2026-03-14T10:15:30Z',
+      receivedAt: '2026-03-15T10:15:30Z',
+      status: 'NEW',
+    });
+    httpTesting.expectOne('/api/applications/42/notes').flush([]);
+    httpTesting.expectOne('/api/applications/42/status-history').flush([]);
+    fixture.detectChanges();
+
+    const statusSelect = fixture.nativeElement.querySelector(
+      '.status-selector select',
+    ) as HTMLSelectElement;
+    statusSelect.value = 'INVITED';
+    statusSelect.dispatchEvent(new Event('change'));
+
+    const updateRequest = httpTesting.expectOne('/api/applications/42/status');
+    expect(updateRequest.request.method).toBe('PATCH');
+    expect(updateRequest.request.body).toEqual({ status: 'INVITED' });
+    updateRequest.flush({
+      id: 42,
+      name: 'Alex Candidate',
+      email: 'alex@example.com',
+      phoneNumber: '+381602222222',
+      jobPosition: null,
+      recommendation: 'Referral',
+      cvOriginalName: 'resume.pdf',
+      cvStoredName: 'stored-cv.pdf',
+      cvSizeBytes: 2400,
+      message: null,
+      consentGivenAt: '2026-03-14T10:15:30Z',
+      receivedAt: '2026-03-15T10:15:30Z',
+      status: 'INVITED',
+    });
+    httpTesting.expectOne('/api/applications/42/status-history').flush([
+      {
+        id: 9,
+        oldStatus: 'NEW',
+        newStatus: 'INVITED',
+        changedAt: '2026-03-16T12:15:30Z',
+        employeeId: 12,
+        employeeName: 'Employee',
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(statusSelect.value).toBe('INVITED');
+    expect(fixture.nativeElement.textContent).toContain('Nova prijava');
+    expect(fixture.nativeElement.textContent).toContain('Poziv poslat');
   });
 });

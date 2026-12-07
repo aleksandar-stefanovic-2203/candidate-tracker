@@ -6,6 +6,8 @@ import type {
   ApplicationSubmission,
   ApplicationSubmissionResponse,
 } from '../models/application.model';
+import type { ApplicationStatus } from '../models/application.model';
+import type { ApplicationStatusLog } from '../models/application-status-log.model';
 
 @Injectable({
   providedIn: 'root',
@@ -33,5 +35,20 @@ export class ApplicationService {
     formData.append('cv', cv, cv.name);
 
     return this.http.post<ApplicationSubmissionResponse>('/api/applications', formData);
+  }
+
+  updateApplicationStatus(
+    applicationId: number,
+    status: ApplicationStatus,
+  ): Observable<ApplicationRecord> {
+    return this.http.patch<ApplicationRecord>(`/api/applications/${applicationId}/status`, { status });
+  }
+
+  getApplicationStatusHistory(
+    applicationId: number,
+  ): Observable<ApplicationStatusLog[]> {
+    return this.http.get<ApplicationStatusLog[]>(
+      `/api/applications/${applicationId}/status-history`,
+    );
   }
 }

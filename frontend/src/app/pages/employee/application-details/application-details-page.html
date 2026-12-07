@@ -18,7 +18,21 @@
           <h1 id="application-details-title">{{ record.name }}</h1>
           <p class="position-title">{{ record.jobPosition?.title ?? 'Generalna prijava' }}</p>
         </div>
-        <span class="application-status">{{ statusLabel(record.status) }}</span>
+        <label class="status-selector">
+          <span class="visually-hidden">Status prijave</span>
+          <select
+            class="application-status"
+            [value]="record.status"
+            [disabled]="isUpdatingStatus()"
+            (change)="updateStatus($event)"
+          >
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value" [selected]="option.value === record.status">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </label>
       </div>
     </header>
 
@@ -109,6 +123,31 @@
               <p class="note-meta">
                 {{ note.employeeName }} · {{ formatDate(note.createdAt) }}
               </p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="status-history-card" aria-labelledby="status-history-title">
+      <h2 id="status-history-title">Istorija statusa</h2>
+      @if (statusError(); as error) {
+        <p class="status-history-error" role="alert">{{ error }}</p>
+      }
+      @if (statusHistoryLoading()) {
+        <p class="status-history-state">Učitavanje istorije statusa...</p>
+      } @else if (sortedStatusHistory().length === 0) {
+        <p class="status-history-state">Nema promena statusa.</p>
+      } @else {
+        <ul class="status-history-list">
+          @for (entry of sortedStatusHistory(); track entry.id) {
+            <li>
+              <span class="status-change">
+                {{ statusLabel(entry.oldStatus) }} → {{ statusLabel(entry.newStatus) }}
+              </span>
+              <span class="status-history-meta">
+                {{ entry.employeeName }} · {{ formatDate(entry.changedAt) }}
+              </span>
             </li>
           }
         </ul>
