@@ -20,4 +20,12 @@ export class JobPositionService {
   updateActiveStatus(id: number, active: boolean): Observable<JobPosition> {
     return this.http.patch<JobPosition>(`/api/positions/${id}/active`, { active });
   }
+
+  createPosition(title: string): Observable<JobPosition> {
+    return this.http.post<JobPosition>('/api/positions', { title });
+  }
+
+  renamePosition(id: number, title: string): Observable<JobPosition> {
+    return this.http.patch<JobPosition>(`/api/positions/${id}/title`, { title });
+  }
 }

@@ -17,6 +17,30 @@
       <p class="state-message error-message" role="alert">{{ error }}</p>
     }
 
+    <form class="position-form" (submit)="createPosition(); $event.preventDefault()" novalidate>
+      <label for="new-position-title">Naziv nove pozicije</label>
+      <div class="position-form-row">
+        <input
+          id="new-position-title"
+          type="text"
+          maxlength="100"
+          [value]="newPositionTitle()"
+          (input)="setNewPositionTitle($event)"
+          placeholder="Naziv pozicije"
+        />
+        <button type="submit" class="primary-button" [disabled]="isCreating()">
+          {{ isCreating() ? 'Dodavanje...' : 'Dodaj poziciju' }}
+        </button>
+      </div>
+      @if (createError(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+      }
+    </form>
+
+    @if (renameError(); as error) {
+      <p class="state-message error-message" role="alert">{{ error }}</p>
+    }
+
     <div class="table-scroll" role="region" aria-label="Lista pozicija" tabindex="0">
       <table class="job-positions-table">
         <caption class="visually-hidden">Pozicije i njihovi statusi</caption>
@@ -24,12 +48,26 @@
           <tr>
             <th scope="col">Naziv pozicije</th>
             <th scope="col">Status</th>
+            <th scope="col">Akcije</th>
           </tr>
         </thead>
         <tbody>
           @for (position of sortedPositions(); track position.id) {
             <tr>
-              <td>{{ position.title }}</td>
+              <td>
+                @if (editingPositionId() === position.id) {
+                  <input
+                    class="rename-input"
+                    type="text"
+                    maxlength="100"
+                    [value]="editingTitle()"
+                    (input)="setEditingTitle($event)"
+                    [attr.aria-label]="'Novi naziv pozicije ' + position.title"
+                  />
+                } @else {
+                  {{ position.title }}
+                }
+              </td>
               <td>
                 <button
                   type="button"
@@ -52,6 +90,32 @@
                     {{ position.active ? 'Aktivna' : 'Neaktivna' }}
                   }
                 </button>
+              </td>
+              <td>
+                @if (editingPositionId() === position.id) {
+                  <div class="table-actions">
+                    <button
+                      type="button"
+                      class="action-button save-button"
+                      [disabled]="isRenaming()"
+                      (click)="savePositionTitle(position)"
+                    >
+                      {{ isRenaming() ? 'Čuvanje...' : 'Sačuvaj' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="action-button"
+                      [disabled]="isRenaming()"
+                      (click)="cancelRenaming()"
+                    >
+                      Otkaži
+                    </button>
+                  </div>
+                } @else {
+                  <button type="button" class="action-button" (click)="startRenaming(position)">
+                    Preimenuj
+                  </button>
+                }
               </td>
             </tr>
           }

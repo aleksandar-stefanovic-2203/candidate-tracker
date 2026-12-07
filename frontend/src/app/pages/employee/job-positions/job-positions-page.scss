@@ -10,6 +10,7 @@
 
 .page-heading {
   margin-bottom: 24px;
+  text-align: center;
 }
 
 h1 {
@@ -24,10 +25,112 @@ h1 {
   margin: 8px 0 0;
   color: #bdc9df;
   font-size: 13px;
+  text-align: center;
 }
 
 .error-message {
   color: #e27b88;
+}
+
+.position-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid rgba(220, 227, 238, 0.16);
+  border-radius: 12px;
+  background: #0b1326;
+  text-align: center;
+}
+
+.position-form label {
+  color: #e1e8f4;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.position-form-row {
+  display: flex;
+  gap: 10px;
+}
+
+.position-form input,
+.rename-input {
+  box-sizing: border-box;
+  min-height: 40px;
+  border: 1px solid rgba(220, 227, 238, 0.24);
+  border-radius: 8px;
+  outline: none;
+  background: #050d1c;
+  color: #e6ecf8;
+  font: inherit;
+  font-size: 13px;
+}
+
+.position-form input {
+  flex: 1;
+  padding: 0 12px;
+}
+
+.position-form input:focus,
+.rename-input:focus {
+  border-color: #527ee3;
+  box-shadow: 0 0 0 3px rgba(36, 89, 211, 0.12);
+}
+
+.primary-button,
+.action-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primary-button {
+  padding: 0 14px;
+  background: #3383fa;
+  color: #fff;
+}
+
+.action-button {
+  padding: 7px 10px;
+  border-color: rgba(220, 227, 238, 0.2);
+  background: rgba(220, 227, 238, 0.08);
+  color: #e1e8f4;
+}
+
+.save-button {
+  border-color: rgba(91, 206, 154, 0.32);
+  background: rgba(45, 154, 105, 0.16);
+  color: #87e0b5;
+}
+
+.table-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rename-input {
+  width: 180px;
+  max-width: 100%;
+  padding: 0 10px;
+  text-align: center;
+}
+
+.form-error {
+  margin: 0;
+  color: #e27b88;
+  font-size: 12px;
+}
+
+.primary-button:disabled,
+.action-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .table-scroll {
@@ -51,7 +154,7 @@ h1 {
 .job-positions-table td {
   padding: 14px 18px;
   border-bottom: 1px solid rgba(220, 227, 238, 0.1);
-  text-align: left;
+  text-align: center;
 }
 
 .job-positions-table th {

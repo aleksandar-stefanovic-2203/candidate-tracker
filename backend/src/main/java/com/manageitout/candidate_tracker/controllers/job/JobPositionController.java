@@ -34,6 +34,26 @@ public class JobPositionController implements JobPositionControllerApi {
 	}
 
 	@Override
+	public ResponseEntity<JobPosition> createPosition(
+			JobPositionRequest request,
+			HttpServletRequest httpRequest) {
+		var employee = sessionVerification.verifyEmployeeSession(httpRequest);
+		if (employee.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		String title = request.title().trim();
+		if (jobPositionRepository.existsByTitleIgnoreCase(title)) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+		}
+
+		JobPosition position = new JobPosition();
+		position.setTitle(title);
+		position.setActive(true);
+		return ResponseEntity.status(HttpStatus.CREATED).body(jobPositionRepository.save(position));
+	}
+
+	@Override
 	public ResponseEntity<JobPosition> updateActiveStatus(
 			int id,
 			JobPositionActiveStatusRequest request,
@@ -50,6 +70,31 @@ public class JobPositionController implements JobPositionControllerApi {
 
 		JobPosition updatedPosition = position.get();
 		updatedPosition.setActive(request.active());
+		return ResponseEntity.ok(jobPositionRepository.save(updatedPosition));
+	}
+
+	@Override
+	public ResponseEntity<JobPosition> renamePosition(
+			int id,
+			JobPositionRequest request,
+			HttpServletRequest httpRequest) {
+		var employee = sessionVerification.verifyEmployeeSession(httpRequest);
+		if (employee.isEmpty()) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		Optional<JobPosition> position = jobPositionRepository.findById(id);
+		if (position.isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+
+		String title = request.title().trim();
+		if (jobPositionRepository.existsByTitleIgnoreCaseAndIdNot(title, id)) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+		}
+
+		JobPosition updatedPosition = position.get();
+		updatedPosition.setTitle(title);
 		return ResponseEntity.ok(jobPositionRepository.save(updatedPosition));
 	}
 }

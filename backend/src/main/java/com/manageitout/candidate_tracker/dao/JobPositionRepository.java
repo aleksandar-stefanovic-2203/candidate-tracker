@@ -9,4 +9,8 @@ import com.manageitout.candidate_tracker.models.JobPosition;
 public interface JobPositionRepository extends JpaRepository<JobPosition, Integer> {
 
 	List<JobPosition> findByActive(boolean active);
+
+	boolean existsByTitleIgnoreCase(String title);
+
+	boolean existsByTitleIgnoreCaseAndIdNot(String title, Integer id);
 }
