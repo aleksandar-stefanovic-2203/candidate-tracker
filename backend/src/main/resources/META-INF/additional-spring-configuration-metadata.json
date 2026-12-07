@@ -1,0 +1,19 @@
+{
+  "properties": [
+    {
+      "name": "employee.provision.name",
+      "type": "java.lang.String",
+      "description": "Name of the employee provisioned at application startup."
+    },
+    {
+      "name": "employee.provision.email",
+      "type": "java.lang.String",
+      "description": "Email address of the employee provisioned at application startup."
+    },
+    {
+      "name": "employee.provision.password",
+      "type": "java.lang.String",
+      "description": "Initial password of the employee provisioned at application startup."
+    }
+  ]
+}
