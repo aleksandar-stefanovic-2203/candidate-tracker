@@ -1,5 +1,7 @@
 package com.manageitout.candidate_tracker.models;
 
+import java.time.OffsetDateTime;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
@@ -29,6 +31,14 @@ public class Employee {
 
 	@Column(nullable = false)
 	private boolean active = true;
+
+	@JsonIgnore
+	@Column(name = "failed_login_attempts", nullable = false)
+	private int failedLoginAttempts = 0;
+
+	@JsonIgnore
+	@Column(name = "locked_until", columnDefinition = "timestamptz")
+	private OffsetDateTime lockedUntil;
 
 	public Employee() {
 	}
@@ -71,5 +81,21 @@ public class Employee {
 
 	public void setActive(boolean active) {
 		this.active = active;
+	}
+
+	public int getFailedLoginAttempts() {
+		return failedLoginAttempts;
+	}
+
+	public void setFailedLoginAttempts(int failedLoginAttempts) {
+		this.failedLoginAttempts = failedLoginAttempts;
+	}
+
+	public OffsetDateTime getLockedUntil() {
+		return lockedUntil;
+	}
+
+	public void setLockedUntil(OffsetDateTime lockedUntil) {
+		this.lockedUntil = lockedUntil;
 	}
 }

@@ -2,6 +2,8 @@ package com.manageitout.candidate_tracker.controllers.employee;
 
 import java.util.UUID;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +35,7 @@ public class EmployeeController implements EmployeeControllerApi {
 		this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
 	}
 
+	// TODO: Refactor!!!
 	@Override
 	public ResponseEntity<EmployeeLoginResponse> login(
 			EmployeeLoginRequest loginRequest,
@@ -40,8 +43,36 @@ public class EmployeeController implements EmployeeControllerApi {
 		Employee employee = employeeRepository.findFirstByEmailIgnoreCase(loginRequest.email()).orElse(null);
 		String passwordHash = employee == null ? dummyPasswordHash : employee.getPasswordHash();
 		boolean passwordMatches = passwordEncoder.matches(loginRequest.password(), passwordHash);
-		if (employee == null || !passwordMatches || !employee.isActive()) {
+		OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+
+		if (employee == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+		if (employee.getLockedUntil() != null && employee.getLockedUntil().isAfter(now)) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+		if (employee.getLockedUntil() != null) {
+			employee.setLockedUntil(null);
+			employee.setFailedLoginAttempts(0);
+			employeeRepository.save(employee);
+		}
+		if (!passwordMatches || !employee.isActive()) {
+			if (employee.isActive()) {
+				int failedAttempts = employee.getFailedLoginAttempts() + 1;
+				employee.setFailedLoginAttempts(failedAttempts);
+				if (failedAttempts >= 5) {
+					employee.setLockedUntil(now.plusMinutes(15));
+					employee.setFailedLoginAttempts(0);
+				}
+				employeeRepository.save(employee);
+			}
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
+		if (employee.getFailedLoginAttempts() != 0 || employee.getLockedUntil() != null) {
+			employee.setFailedLoginAttempts(0);
+			employee.setLockedUntil(null);
+			employeeRepository.save(employee);
 		}
 
 		HttpSession oldSession = httpRequest.getSession(false);

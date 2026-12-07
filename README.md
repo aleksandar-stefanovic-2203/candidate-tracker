@@ -57,6 +57,8 @@ The old development accounts in migration `V4__insert_employees.sql` are removed
 
 Password changes require the current password and a new password of 8–72 characters. A successful change returns `204 No Content`; an incorrect current password returns `400`, and a missing or expired session returns `401`.
 
+Employee login blocks an account after five consecutive incorrect passwords for 15 minutes. Successful login or waiting for the lockout period resets the failed-attempt count. Login rejection always uses the same `401` response so the UI does not reveal whether an email belongs to an account.
+
 The applications endpoint returns all application records, including candidate contact details, application status, and job position (which may be `null`), and requires an active employee session. Candidate application submission remains public.
 
 `GET /api/applications/{id}` returns one application or `404` if it does not exist. `GET /api/applications/{id}/cv` returns the associated PDF inline by default; add `?download=true` to return it as a download. Both endpoints require an active employee session, and the CV endpoint returns `404` if the application or its CV is missing.

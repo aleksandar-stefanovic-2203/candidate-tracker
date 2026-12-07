@@ -80,6 +80,41 @@ class EmployeeControllerTest {
 	}
 
 	@Test
+	void fifthIncorrectPasswordLocksEmployeeForFifteenMinutes() throws Exception {
+		Employee employee = employee();
+		employee.setFailedLoginAttempts(4);
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(employee));
+
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"wrong-password"}
+						"""))
+				.andExpect(status().isUnauthorized());
+
+		org.assertj.core.api.Assertions.assertThat(employee.getLockedUntil()).isNotNull();
+		org.assertj.core.api.Assertions.assertThat(employee.getFailedLoginAttempts()).isZero();
+		verify(employeeRepository).save(employee);
+	}
+
+	@Test
+	void lockedEmployeeIsRejectedWithoutLeakingAccountStatus() throws Exception {
+		Employee employee = employee();
+		employee.setLockedUntil(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).plusMinutes(10));
+		when(employeeRepository.findFirstByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(employee));
+
+		mockMvc.perform(post("/api/employees/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"employee@example.com","password":"correct-password"}
+						"""))
+				.andExpect(status().isUnauthorized());
+
+		org.assertj.core.api.Assertions.assertThat(employee.getLockedUntil()).isAfter(
+				java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+	}
+
+	@Test
 	void loginRejectsInactiveEmployee() throws Exception {
 		Employee employee = employee();
 		employee.setActive(false);

@@ -28,7 +28,7 @@ public interface EmployeeControllerApi {
 					description = "Employee authenticated",
 					content = @Content(schema = @Schema(implementation = EmployeeLoginResponse.class))),
 			@ApiResponse(responseCode = "400", description = "Login request is invalid"),
-			@ApiResponse(responseCode = "401", description = "Email or password is invalid")
+			@ApiResponse(responseCode = "401", description = "Invalid credentials or login temporarily blocked")
 	})
 	ResponseEntity<EmployeeLoginResponse> login(
 			@Valid @RequestBody EmployeeLoginRequest request,
