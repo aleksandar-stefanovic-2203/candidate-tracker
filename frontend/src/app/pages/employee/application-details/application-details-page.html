@@ -75,5 +75,44 @@
         ></iframe>
       }
     </section>
+
+    <section class="notes-card" aria-labelledby="notes-title">
+      <h2 id="notes-title">Beleške</h2>
+
+      <form class="note-form" (submit)="createNote(); $event.preventDefault()" novalidate>
+        <label for="note-message">Nova beleška</label>
+        <textarea
+          id="note-message"
+          maxlength="1000"
+          rows="4"
+          [value]="noteMessage()"
+          (input)="setNoteMessage($event)"
+          placeholder="Unesite belešku o kandidatu"
+        ></textarea>
+        @if (notesError(); as error) {
+          <p class="note-error" role="alert">{{ error }}</p>
+        }
+        <button type="submit" class="note-submit" [disabled]="isCreatingNote()">
+          {{ isCreatingNote() ? 'Dodavanje...' : 'Dodaj belešku' }}
+        </button>
+      </form>
+
+      @if (notesLoading()) {
+        <p class="note-state">Učitavanje beleški...</p>
+      } @else if (sortedNotes().length === 0) {
+        <p class="note-state">Nema dodanih beleški.</p>
+      } @else {
+        <ul class="notes-list">
+          @for (note of sortedNotes(); track note.id) {
+            <li>
+              <p class="note-message">{{ note.message }}</p>
+              <p class="note-meta">
+                {{ note.employeeName }} · {{ formatDate(note.createdAt) }}
+              </p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
   }
 </section>

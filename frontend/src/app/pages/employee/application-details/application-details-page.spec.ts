@@ -44,6 +44,22 @@ describe('ApplicationDetailsPage', () => {
       receivedAt: '2026-03-15T10:15:30Z',
       status: 'ACCEPTED',
     });
+    httpTesting.expectOne('/api/applications/42/notes').flush([
+      {
+        id: 5,
+        message: 'Zakazan razgovor sledeće nedelje.',
+        createdAt: '2026-03-16T10:15:30Z',
+        employeeId: 12,
+        employeeName: 'Employee',
+      },
+      {
+        id: 4,
+        message: 'Ranija beleška.',
+        createdAt: '2026-03-15T10:15:30Z',
+        employeeId: 12,
+        employeeName: 'Employee',
+      },
+    ]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Alex Candidate');
@@ -53,6 +69,14 @@ describe('ApplicationDetailsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Prijava prihvaćena');
     expect(fixture.nativeElement.textContent).toContain('resume.pdf');
     expect(fixture.nativeElement.textContent).toContain('Interested in the role');
+    expect(fixture.nativeElement.textContent).toContain('Zakazan razgovor sledeće nedelje.');
+    expect(fixture.nativeElement.textContent).toContain('Employee');
+    expect(
+      Array.from(
+        fixture.nativeElement.querySelectorAll('.note-message'),
+        (element: HTMLElement) => element.textContent?.trim(),
+      ),
+    ).toEqual(['Zakazan razgovor sledeće nedelje.', 'Ranija beleška.']);
     expect(fixture.nativeElement.querySelector('iframe')).not.toBeNull();
     expect(
       fixture.nativeElement.querySelector('.download-button')?.getAttribute('href'),
@@ -69,5 +93,50 @@ describe('ApplicationDetailsPage', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Prijava nije pronađena.');
+  });
+
+  it('creates a note for the displayed application', () => {
+    const fixture = TestBed.createComponent(ApplicationDetailsPage);
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/applications/42').flush({
+      id: 42,
+      name: 'Alex Candidate',
+      email: 'alex@example.com',
+      phoneNumber: '+381602222222',
+      jobPosition: null,
+      recommendation: 'Referral',
+      cvOriginalName: 'resume.pdf',
+      cvStoredName: 'stored-cv.pdf',
+      cvSizeBytes: 2400,
+      message: null,
+      consentGivenAt: '2026-03-14T10:15:30Z',
+      receivedAt: '2026-03-15T10:15:30Z',
+      status: 'NEW',
+    });
+    httpTesting.expectOne('/api/applications/42/notes').flush([]);
+    fixture.detectChanges();
+
+    const textarea = fixture.nativeElement.querySelector('#note-message') as HTMLTextAreaElement;
+    textarea.value = 'Pozvati kandidata sutra.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const form = fixture.nativeElement.querySelector('.note-form') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit'));
+
+    const request = httpTesting.expectOne('/api/applications/42/notes');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ message: 'Pozvati kandidata sutra.' });
+    request.flush({
+      id: 6,
+      message: 'Pozvati kandidata sutra.',
+      createdAt: '2026-03-16T11:15:30Z',
+      employeeId: 12,
+      employeeName: 'Employee',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Pozvati kandidata sutra.');
   });
 });

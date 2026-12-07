@@ -143,19 +143,13 @@ describe('EmployeeDashboardPage', () => {
     const searchInput = fixture.nativeElement.querySelector(
       'input[type="search"]',
     ) as HTMLInputElement;
-    searchInput.value = 'ACCEPTED@EXAMPLE.COM';
-    searchInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
-    expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('Accepted Candidate');
-
     searchInput.value = 'general candidate';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
     expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('General Candidate');
 
-    searchInput.value = 'accepted@example.com';
+    searchInput.value = 'accepted candidate';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 

@@ -1,9 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { ApplicationRecord, ApplicationStatus } from '../../../models/application.model';
+import type { ApplicationNote } from '../../../models/application-note.model';
 import { ApplicationService } from '../../../services/application.service';
+import { ApplicationNoteService } from '../../../services/application-note.service';
 
 const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
   NEW: 'Nova prijava',
@@ -22,6 +24,7 @@ const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
 export class ApplicationDetailsPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly applicationService = inject(ApplicationService);
+  private readonly applicationNoteService = inject(ApplicationNoteService);
   private readonly sanitizer = inject(DomSanitizer);
 
   readonly application = signal<ApplicationRecord | null>(null);
@@ -29,6 +32,17 @@ export class ApplicationDetailsPage implements OnInit {
   readonly loadError = signal<string | null>(null);
   readonly cvPreviewUrl = signal<SafeResourceUrl | null>(null);
   readonly cvDownloadUrl = signal<string | null>(null);
+  readonly notes = signal<ApplicationNote[]>([]);
+  readonly sortedNotes = computed(() =>
+    [...this.notes()].sort(
+      (left, right) =>
+        Date.parse(right.createdAt) - Date.parse(left.createdAt),
+    ),
+  );
+  readonly notesLoading = signal(true);
+  readonly notesError = signal<string | null>(null);
+  readonly noteMessage = signal('');
+  readonly isCreatingNote = signal(false);
 
   ngOnInit(): void {
     const rawId = this.route.snapshot.paramMap.get('id');
@@ -47,6 +61,7 @@ export class ApplicationDetailsPage implements OnInit {
         );
         this.cvDownloadUrl.set(`/api/applications/${applicationId}/cv?download=true`);
         this.isLoading.set(false);
+        this.loadNotes(applicationId);
       },
       error: (error: unknown) => {
         console.error('Unable to load application details.', error);
@@ -85,5 +100,50 @@ export class ApplicationDetailsPage implements OnInit {
     }
 
     return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  setNoteMessage(event: Event): void {
+    this.noteMessage.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  createNote(): void {
+    const application = this.application();
+    const message = this.noteMessage().trim();
+    if (!application) {
+      return;
+    }
+    if (!message) {
+      this.notesError.set('Unesite tekst beleške.');
+      return;
+    }
+
+    this.notesError.set(null);
+    this.isCreatingNote.set(true);
+    this.applicationNoteService.createApplicationNote(application.id, message).subscribe({
+      next: (note) => {
+        this.notes.update((notes) => [note, ...notes]);
+        this.noteMessage.set('');
+        this.isCreatingNote.set(false);
+      },
+      error: (error: unknown) => {
+        console.error('Unable to create application note.', error);
+        this.notesError.set('Belešku trenutno nije moguće dodati.');
+        this.isCreatingNote.set(false);
+      },
+    });
+  }
+
+  private loadNotes(applicationId: number): void {
+    this.applicationNoteService.getApplicationNotes(applicationId).subscribe({
+      next: (notes) => {
+        this.notes.set(notes);
+        this.notesLoading.set(false);
+      },
+      error: (error: unknown) => {
+        console.error('Unable to load application notes.', error);
+        this.notesError.set('Beleške trenutno nije moguće učitati.');
+        this.notesLoading.set(false);
+      },
+    });
   }
 }
