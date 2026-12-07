@@ -39,6 +39,20 @@ Every valid submission creates a separate application, even when the same email 
 
 Employee login accepts a JSON body with `email` and `password`. On success, it returns the employee's `id`, `name`, and `email`, and creates a server-side session identified by the `JSESSIONID` cookie. Invalid credentials or inactive accounts return `401`. The cookie is HTTP-only and uses `SameSite=Lax`; sessions expire after 8 hours of inactivity. Send the cookie with subsequent employee requests.
 
+There is no employee self-registration screen or public employee-registration API. Employee accounts are created by the company using the startup provisioning script.
+
+Run the provisioning script from PowerShell and enter the initial password securely:
+
+```powershell
+.\scripts\provision-employee.ps1 `
+  -Name "Ime Prezime" `
+  -Email "zaposleni@firma.rs"
+```
+
+The script asks for the password, sets startup environment variables, and recreates the API container with them. The API creates the employee once at startup and does not replace an existing account with the same email address. Passwords must contain 8-72 characters. The `EMPLOYEE_PROVISION_NAME`, `EMPLOYEE_PROVISION_EMAIL`, and `EMPLOYEE_PROVISION_PASSWORD` variables can also be supplied directly when starting the API.
+
+The old development accounts in migration `V4__insert_employees.sql` are removed by migration `V7__remove_demo_employees.sql` and must not be used for production.
+
 `GET /api/employees/me` returns the current employee's `id`, `name`, and `email`, or `401` if there is no valid employee session. `POST /api/employees/logout` invalidates the current session and returns `204 No Content`.
 
 Password changes require the current password and a new password of 8–72 characters. A successful change returns `204 No Content`; an incorrect current password returns `400`, and a missing or expired session returns `401`.

@@ -58,7 +58,7 @@ export const routes: Routes = [
   {
     path: 'application/confirmation',
     component: ApplicationConfirmationPage,
-    title: 'Potvrda prijave',
+    title: 'Potvrda prijave | Manage IT Out',
     canActivate: [applicationConfirmationGuard],
   },
 ];
