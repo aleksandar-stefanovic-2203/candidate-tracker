@@ -49,13 +49,13 @@ Run the provisioning script from PowerShell and enter the initial password secur
   -Email "zaposleni@firma.rs"
 ```
 
-The script asks for the password, sets startup environment variables, and recreates the API container with them. The API creates the employee once at startup and does not replace an existing account with the same email address. Passwords must contain 8-72 characters. The `EMPLOYEE_PROVISION_NAME`, `EMPLOYEE_PROVISION_EMAIL`, and `EMPLOYEE_PROVISION_PASSWORD` variables can also be supplied directly when starting the API.
+The script asks for the password, sets startup environment variables, and recreates the API container with them. The API creates the employee once at startup and does not replace an existing account with the same email address. Passwords must contain 12-72 characters. The `EMPLOYEE_PROVISION_NAME`, `EMPLOYEE_PROVISION_EMAIL`, and `EMPLOYEE_PROVISION_PASSWORD` variables can also be supplied directly when starting the API.
 
 The old development accounts in migration `V4__insert_employees.sql` are removed by migration `V7__remove_demo_employees.sql` and must not be used for production.
 
 `GET /api/employees/me` returns the current employee's `id`, `name`, and `email`, or `401` if there is no valid employee session. `POST /api/employees/logout` invalidates the current session and returns `204 No Content`.
 
-Password changes require the current password and a new password of 8–72 characters. A successful change returns `204 No Content`; an incorrect current password returns `400`, and a missing or expired session returns `401`.
+Password changes require the current password and a new password of 12–72 characters. A successful change returns `204 No Content`; an incorrect current password returns `400`, and a missing or expired session returns `401`.
 
 Employee login blocks an account after five consecutive incorrect passwords for 15 minutes. Successful login or waiting for the lockout period resets the failed-attempt count. Login rejection always uses the same `401` response so the UI does not reveal whether an email belongs to an account.
 

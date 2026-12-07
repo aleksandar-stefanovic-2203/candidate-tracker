@@ -50,4 +50,20 @@ describe('EmployeePasswordChangeForm', () => {
     httpTesting.expectNone('/api/employees/me/password');
     expect(fixture.componentInstance.passwordForm.hasError('passwordMismatch')).toBe(true);
   });
+
+  it('does not send a password shorter than the centralized minimum', () => {
+    const fixture = TestBed.createComponent(EmployeePasswordChangeForm);
+    fixture.componentInstance.passwordForm.setValue({
+      currentPassword: 'current-password',
+      newPassword: 'short',
+      confirmPassword: 'short',
+    });
+
+    fixture.componentInstance.submitPasswordChange();
+
+    httpTesting.expectNone('/api/employees/me/password');
+    expect(
+      fixture.componentInstance.passwordForm.controls.newPassword.hasError('minlength'),
+    ).toBe(true);
+  });
 });

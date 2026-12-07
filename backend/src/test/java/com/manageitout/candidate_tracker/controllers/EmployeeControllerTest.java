@@ -225,6 +225,24 @@ class EmployeeControllerTest {
 				.andExpect(status().isUnauthorized());
 	}
 
+	@Test
+	void changePasswordRejectsPasswordShorterThanTwelveCharacters() throws Exception {
+		Employee employee = employee();
+		when(employeeRepository.findById(12)).thenReturn(Optional.of(employee));
+		MockHttpSession session = new MockHttpSession();
+		session.setAttribute("employeeId", 12);
+
+		mockMvc.perform(put("/api/employees/me/password")
+				.session(session)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"currentPassword":"correct-password","newPassword":"short"}
+						"""))
+				.andExpect(status().isBadRequest());
+
+		org.mockito.Mockito.verify(employeeRepository, org.mockito.Mockito.never()).save(org.mockito.ArgumentMatchers.any());
+	}
+
 	private Employee employee() {
 		Employee employee = new Employee();
 		employee.setId(12);

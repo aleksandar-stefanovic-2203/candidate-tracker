@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.manageitout.candidate_tracker.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.models.Employee;
+import com.manageitout.candidate_tracker.security.PasswordPolicy;
 import com.manageitout.candidate_tracker.security.SessionVerification;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -111,7 +112,8 @@ public class EmployeeController implements EmployeeControllerApi {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
-		if (passwordChangeRequest.newPassword().getBytes(StandardCharsets.UTF_8).length > 72
+		if (passwordChangeRequest.newPassword().length() < PasswordPolicy.MIN_LENGTH
+				|| passwordChangeRequest.newPassword().getBytes(StandardCharsets.UTF_8).length > PasswordPolicy.MAX_LENGTH
 				|| !passwordEncoder.matches(passwordChangeRequest.currentPassword(), employee.getPasswordHash())) {
 			return ResponseEntity.badRequest().build();
 		}

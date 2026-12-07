@@ -49,8 +49,10 @@ public class EmployeeProvisioningRunner implements ApplicationRunner {
 		if (name.strip().length() < 2 || name.strip().length() > 100) {
 			throw new IllegalStateException("Provisioned employee name must contain 2-100 characters.");
 		}
-		if (password.length() < 8 || password.length() > 72) {
-			throw new IllegalStateException("Provisioned employee password must contain 8-72 characters.");
+		if (password.length() < PasswordPolicy.MIN_LENGTH || password.length() > PasswordPolicy.MAX_LENGTH) {
+			throw new IllegalStateException(
+					"Provisioned employee password must contain "
+							+ PasswordPolicy.MIN_LENGTH + "-" + PasswordPolicy.MAX_LENGTH + " characters.");
 		}
 		if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
 			throw new IllegalStateException("Provisioned employee email is invalid.");

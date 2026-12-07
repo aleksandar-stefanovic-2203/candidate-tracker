@@ -9,12 +9,15 @@ param(
     [SecureString]$Password
 )
 
+$passwordMinLength = 12
+$passwordMaxLength = 72
+
 $passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)
 try {
     $plainPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
 
-    if ($plainPassword.Length -lt 8 -or $plainPassword.Length -gt 72) {
-        throw "Employee password must contain 8-72 characters."
+    if ($plainPassword.Length -lt $passwordMinLength -or $plainPassword.Length -gt $passwordMaxLength) {
+        throw "Employee password must contain $passwordMinLength-$passwordMaxLength characters."
     }
 
     $env:EMPLOYEE_PROVISION_NAME = $Name

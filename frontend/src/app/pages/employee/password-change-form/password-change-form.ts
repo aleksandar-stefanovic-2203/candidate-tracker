@@ -9,6 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { EmployeeService } from '../../../services/employee.service';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../../../password-policy';
 
 function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
   const newPassword = control.get('newPassword')?.value;
@@ -28,6 +29,7 @@ export class EmployeePasswordChangeForm {
   readonly isSubmitting = signal(false);
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
+  readonly passwordMinLength = PASSWORD_MIN_LENGTH;
   readonly passwordForm = new FormGroup(
     {
       currentPassword: new FormControl('', {
@@ -36,7 +38,11 @@ export class EmployeePasswordChangeForm {
       }),
       newPassword: new FormControl('', {
         nonNullable: true,
-        validators: [Validators.required, Validators.minLength(8), Validators.maxLength(72)],
+        validators: [
+          Validators.required,
+          Validators.minLength(PASSWORD_MIN_LENGTH),
+          Validators.maxLength(PASSWORD_MAX_LENGTH),
+        ],
       }),
       confirmPassword: new FormControl('', {
         nonNullable: true,
