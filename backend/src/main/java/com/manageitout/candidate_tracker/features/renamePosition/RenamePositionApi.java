@@ -16,8 +16,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/positions")
 @Tag(name = "Job positions")
 public interface RenamePositionApi {
+
 	@PatchMapping(path = "/{id}/title", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Rename a job position")
-	ResponseEntity<JobPosition> renamePosition(@PathVariable int id,
-			@RequestBody TitleRequest request, HttpServletRequest httpRequest);
+	ResponseEntity<JobPosition> renamePosition(
+		@PathVariable int id,
+		@RequestBody TitleRequest request,
+		HttpServletRequest httpRequest
+	);
+
 }

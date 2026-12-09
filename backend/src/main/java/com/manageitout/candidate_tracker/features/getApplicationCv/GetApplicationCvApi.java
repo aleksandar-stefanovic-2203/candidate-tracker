@@ -1,6 +1,5 @@
 package com.manageitout.candidate_tracker.features.getApplicationCv;
 
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,8 +12,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications")
 @Tag(name = "Applications")
 public interface GetApplicationCvApi {
+
 	@GetMapping("/{id}/cv")
 	@Operation(summary = "Get an application CV")
-	ResponseEntity<byte[]> getApplicationCv(@PathVariable int id, @RequestParam(defaultValue = "false") boolean download,
-			HttpServletRequest request);
+	ResponseEntity<byte[]> getApplicationCv(
+		@PathVariable int id,
+		@RequestParam(defaultValue = "false") boolean download,
+		HttpServletRequest request
+	);
+	
 }

@@ -14,8 +14,10 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications")
 @Tag(name = "Applications")
 public interface GetApplicationsApi {
+
 	@GetMapping
 	@Operation(summary = "List applications")
 	@ApiResponse(responseCode = "401", description = "Employee session is missing, expired, or inactive")
 	ResponseEntity<List<Application>> getApplications(HttpServletRequest request);
+
 }

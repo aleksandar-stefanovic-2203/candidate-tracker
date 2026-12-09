@@ -16,11 +16,13 @@ import com.manageitout.candidate_tracker.features.submitApplication.contracts.*;
 
 @Component
 public class SubmitApplicationValidator {
+	
 		private static final long MAX_SIZE = 5L * 1024 * 1024;
 		private static final byte[] PDF_SIGNATURE = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 		private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
 		public SubmitApplicationValidator() {}
+
 		ApplicationSubmission validate(Map<String, Object> form, MultipartFile file) {
 			String name = requiredText(form, "name", 2, 100);
 			String email = requiredText(form, "email", 1, 254);
@@ -28,14 +30,16 @@ public class SubmitApplicationValidator {
 			String phone = requiredText(form, "phone_number", 6, 20);
 			String recommendation = requiredText(form, "recommendation", 2, 100);
 			String message = optionalText(form, "message", 1000);
+			
 			OffsetDateTime consent;
 			try {
 				Object value = form.get("consent_given_at");
-				if (!(value instanceof String text)) badRequest("consent_given_at is required");
+				if (!(value instanceof String)) badRequest("consent_given_at is required");
 				consent = OffsetDateTime.parse((String) form.get("consent_given_at"));
 			} catch (java.time.format.DateTimeParseException ex) {
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid consent_given_at", ex);
 			}
+
 			Integer positionId = parsePositionId(form.get("job_position_id"));
 
 			if (file == null || file.isEmpty()) badRequest("CV file is required");
@@ -68,12 +72,14 @@ public class SubmitApplicationValidator {
 			}
 			return (String) form.get(field);
 		}
+
 		private String optionalText(Map<String, Object> form, String field, int max) {
 			Object value = form.get(field);
 			if (value == null) return null;
 			if (!(value instanceof String text) || text.length() > max) badRequest("Invalid " + field);
 			return (String) value;
 		}
+
 		private Integer parsePositionId(Object value) {
 			if (value == null || value instanceof String text && text.isBlank()) return null;
 			try {
@@ -85,6 +91,7 @@ public class SubmitApplicationValidator {
 			badRequest("Invalid job_position_id");
 			return null;
 		}
+		
 		private void badRequest(String message) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message); }
 	
 }

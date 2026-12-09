@@ -14,8 +14,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/employees")
 @Tag(name = "Employees")
 public interface ChangePasswordApi {
+
 	@PutMapping(path = "/me/password", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Change the current employee's password")
-	ResponseEntity<Void> changePassword(@RequestBody PasswordChangeRequest request,
-			HttpServletRequest httpRequest);
+	ResponseEntity<Void> changePassword(
+		@RequestBody PasswordChangeRequest request,
+		HttpServletRequest httpRequest
+	);
+	
 }

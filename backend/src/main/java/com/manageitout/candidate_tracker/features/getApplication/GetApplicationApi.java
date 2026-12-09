@@ -13,7 +13,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications")
 @Tag(name = "Applications")
 public interface GetApplicationApi {
+
 	@GetMapping("/{id}")
 	@Operation(summary = "Get an application")
-	ResponseEntity<Application> getApplication(@PathVariable int id, HttpServletRequest request);
+	ResponseEntity<Application> getApplication(
+		@PathVariable int id,
+		HttpServletRequest request
+	);
+
 }

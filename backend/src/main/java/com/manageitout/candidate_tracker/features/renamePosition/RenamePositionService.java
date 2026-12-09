@@ -8,12 +8,19 @@ import com.manageitout.candidate_tracker.features.renamePosition.contracts.*;
 
 @Service
 public class RenamePositionService {
+
 		private final JobPositionRepository positions;
-		public RenamePositionService(JobPositionRepository positions) { this.positions = positions; }
+
+		public RenamePositionService(JobPositionRepository positions) {
+			this.positions = positions;
+		}
+
 		UpdateResult rename(int id, String title) {
 			Optional<JobPosition> current = positions.findById(id);
 			if (current.isEmpty()) return UpdateResult.notFound();
+
 			if (positions.existsByTitleIgnoreCaseAndIdNot(title, id)) return UpdateResult.conflict();
+			
 			JobPosition position = current.get();
 			position.setTitle(title);
 			return UpdateResult.updated(positions.save(position));

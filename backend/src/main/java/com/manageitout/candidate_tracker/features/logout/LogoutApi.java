@@ -1,6 +1,5 @@
 package com.manageitout.candidate_tracker.features.logout;
 
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,7 +10,9 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/employees")
 @Tag(name = "Employees")
 public interface LogoutApi {
+
 	@PostMapping("/logout")
 	@Operation(summary = "Log out the current employee")
 	ResponseEntity<Void> logout(HttpServletRequest request);
+
 }

@@ -14,8 +14,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications/{applicationId}/notes")
 @Tag(name = "Application notes")
 public interface GetNotesApi {
+
 	@GetMapping
 	@Operation(summary = "List application notes")
-	ResponseEntity<List<NoteResponse>> getNotes(@PathVariable int applicationId,
-			HttpServletRequest request);
+	ResponseEntity<List<NoteResponse>> getNotes(
+		@PathVariable int applicationId,
+		HttpServletRequest request
+	);
+
 }

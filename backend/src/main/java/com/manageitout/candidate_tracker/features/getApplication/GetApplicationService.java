@@ -7,8 +7,15 @@ import com.manageitout.candidate_tracker.common.models.Application;
 
 @Service
 public class GetApplicationService {
-		private final ApplicationRepository applications;
-		public GetApplicationService(ApplicationRepository applications) { this.applications = applications; }
-		Optional<Application> getApplication(int id) { return applications.findById(id); }
+
+	private final ApplicationRepository applications;
+
+	public GetApplicationService(ApplicationRepository applications) {
+		this.applications = applications;
+	}
+	
+	Optional<Application> getApplication(int id) {
+		return applications.findById(id);
+	}
 	
 }

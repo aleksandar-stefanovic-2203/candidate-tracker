@@ -13,8 +13,10 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class GetApplicationController implements GetApplicationApi {
+
 	private final GetApplicationValidator validator;
 	private final GetApplicationService service;
+
 	public GetApplicationController(GetApplicationValidator validator, GetApplicationService service) {
 		this.validator = validator;
 		this.service = service;
@@ -23,14 +25,8 @@ public class GetApplicationController implements GetApplicationApi {
 	@Override
 	public ResponseEntity<Application> getApplication(@PathVariable int id, HttpServletRequest request) {
 		if (validator.employee(request).isEmpty()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		
 		return service.getApplication(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
 	}
-
-
-
-
-
-
-
 
 }

@@ -15,8 +15,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications/{applicationId}/notes")
 @Tag(name = "Application notes")
 public interface AddNoteApi {
+
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Create an application note")
-	ResponseEntity<NoteResponse> addNote(@PathVariable int applicationId,
-			@RequestBody NoteRequest request, HttpServletRequest httpRequest);
+	ResponseEntity<NoteResponse> addNote(
+		@PathVariable int applicationId,
+		@RequestBody NoteRequest request,
+		HttpServletRequest httpRequest
+	);
+	
 }

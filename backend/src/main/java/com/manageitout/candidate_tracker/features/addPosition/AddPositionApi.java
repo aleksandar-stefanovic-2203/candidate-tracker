@@ -15,8 +15,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/positions")
 @Tag(name = "Job positions")
 public interface AddPositionApi {
+
 	@PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Create a job position")
-	ResponseEntity<JobPosition> addPosition(@RequestBody PositionRequest request,
-			HttpServletRequest httpRequest);
+	ResponseEntity<JobPosition> addPosition(
+		@RequestBody PositionRequest request,
+		HttpServletRequest httpRequest
+	);
+
 }

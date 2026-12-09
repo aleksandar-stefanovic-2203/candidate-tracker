@@ -14,8 +14,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/employees")
 @Tag(name = "Employees")
 public interface LoginApi {
+
 	@PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Log in an employee")
-	ResponseEntity<EmployeeProfile> login(@RequestBody LoginRequest request,
-			HttpServletRequest httpRequest);
+	ResponseEntity<EmployeeProfile> login(
+		@RequestBody LoginRequest request,
+		HttpServletRequest httpRequest
+	);
+
 }

@@ -16,8 +16,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications/{applicationId}")
 @Tag(name = "Application status")
 public interface UpdateStatusApi {
+
 	@PatchMapping(path = "/status", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Update application status")
-	ResponseEntity<Application> updateStatus(@PathVariable int applicationId,
-			@RequestBody StatusRequest request, HttpServletRequest httpRequest);
+	ResponseEntity<Application> updateStatus(
+		@PathVariable int applicationId,
+		@RequestBody StatusRequest request,
+		HttpServletRequest httpRequest
+	);
+
 }

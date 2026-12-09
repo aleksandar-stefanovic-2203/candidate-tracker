@@ -8,15 +8,19 @@ import com.manageitout.candidate_tracker.features.login.contracts.*;
 
 @Component
 public class LoginValidator {
-		private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-		public LoginValidator() {}
-		LoginRequest validate(LoginRequest request) {
-			if (request == null || request.email() == null || request.email().isBlank()
-					|| request.email().length() > 254 || !EMAIL.matcher(request.email()).matches()
-					|| request.password() == null || request.password().isBlank()) {
-				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid login request");
-			}
-			return request;
+
+	private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+	
+	public LoginValidator() {}
+	
+	LoginRequest validate(LoginRequest request) {
+		if (request == null || request.email() == null || request.email().isBlank()
+				|| request.email().length() > 254 || !EMAIL.matcher(request.email()).matches()
+				|| request.password() == null || request.password().isBlank()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid login request");
 		}
+		
+		return request;
+	}
 	
 }

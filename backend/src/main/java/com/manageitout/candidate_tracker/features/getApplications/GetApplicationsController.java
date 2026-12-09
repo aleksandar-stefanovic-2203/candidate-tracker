@@ -1,6 +1,5 @@
 package com.manageitout.candidate_tracker.features.getApplications;
 
-
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class GetApplicationsController implements GetApplicationsApi {
+
 	private final GetApplicationsValidator validator;
 	private final GetApplicationsService service;
 
@@ -26,14 +26,8 @@ public class GetApplicationsController implements GetApplicationsApi {
 		if (validator.employee(request).isEmpty()) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
+		
 		return ResponseEntity.ok(service.getApplications());
 	}
-
-
-
-
-
-
-
 
 }

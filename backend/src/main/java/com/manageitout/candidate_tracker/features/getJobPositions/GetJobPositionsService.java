@@ -7,10 +7,15 @@ import com.manageitout.candidate_tracker.common.models.JobPosition;
 
 @Service
 public class GetJobPositionsService {
-		private final JobPositionRepository positions;
-		public GetJobPositionsService(JobPositionRepository positions) { this.positions = positions; }
-		List<JobPosition> getPositions(Boolean active) {
-			return active == null ? positions.findAll() : positions.findByActive(active);
-		}
+
+	private final JobPositionRepository positions;
+
+	public GetJobPositionsService(JobPositionRepository positions) {
+		this.positions = positions;
+	}
+	
+	List<JobPosition> getPositions(Boolean active) {
+		return active == null ? positions.findAll() : positions.findByActive(active);
+	}
 	
 }

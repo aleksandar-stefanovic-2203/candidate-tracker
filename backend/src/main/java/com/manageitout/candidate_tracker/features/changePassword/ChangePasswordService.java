@@ -8,14 +8,22 @@ import com.manageitout.candidate_tracker.features.changePassword.contracts.*;
 
 @Service
 public class ChangePasswordService {
-		private final EmployeeRepository employees;
-		private final PasswordEncoder encoder;
-		public ChangePasswordService(EmployeeRepository employees, PasswordEncoder encoder) { this.employees = employees; this.encoder = encoder; }
-		boolean change(Employee employee, PasswordChangeRequest request) {
-			if (!encoder.matches(request.currentPassword(), employee.getPasswordHash())) return false;
-			employee.setPasswordHash(encoder.encode(request.newPassword()));
-			employees.save(employee);
-			return true;
-		}
+
+	private final EmployeeRepository employees;
+	private final PasswordEncoder encoder;
+
+	public ChangePasswordService(EmployeeRepository employees, PasswordEncoder encoder) {
+		this.employees = employees;
+		this.encoder = encoder;
+	}
+	
+	boolean change(Employee employee, PasswordChangeRequest request) {
+		if (!encoder.matches(request.currentPassword(), employee.getPasswordHash())) return false;
+		
+		employee.setPasswordHash(encoder.encode(request.newPassword()));
+		employees.save(employee);
+		
+		return true;
+	}
 	
 }

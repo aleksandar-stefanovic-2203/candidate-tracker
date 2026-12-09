@@ -2,4 +2,7 @@ package com.manageitout.candidate_tracker.features.updatePositionActive.contract
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-public record ActiveRequest(@Schema(description = "Whether the job position is active.", example = "true") Boolean active) {}
+public record ActiveRequest (
+    @Schema(description = "Whether the job position is active.", example = "true")
+    Boolean active
+) {}

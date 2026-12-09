@@ -14,20 +14,23 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class ChangePasswordController implements ChangePasswordApi {
+
 	private final ChangePasswordValidator validator;
 	private final ChangePasswordService service;
-	public ChangePasswordController(ChangePasswordValidator validator, ChangePasswordService service) { this.validator = validator; this.service = service; }
+
+	public ChangePasswordController(ChangePasswordValidator validator, ChangePasswordService service) {
+		this.validator = validator;
+		this.service = service;
+	}
+	
 	@Override
 	public ResponseEntity<Void> changePassword(PasswordChangeRequest request, HttpServletRequest httpRequest) {
 		Optional<Employee> employee = validator.employee(httpRequest);
 		if (employee.isEmpty()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		
 		PasswordChangeRequest valid = validator.validate(request);
 		return service.change(employee.get(), valid)
 				? ResponseEntity.noContent().build() : ResponseEntity.badRequest().build();
 	}
-
-
-
-
 
 }

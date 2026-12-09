@@ -11,13 +11,22 @@ import com.manageitout.candidate_tracker.features.addPosition.contracts.*;
 
 @Component
 public class AddPositionValidator {
-		private final SessionVerification sessions;
-		public AddPositionValidator(SessionVerification sessions) { this.sessions = sessions; }
-		Optional<Employee> employee(HttpServletRequest request) { return sessions.verifyEmployeeSession(request); }
-		String title(PositionRequest request) {
-			if (request == null || request.title() == null || request.title().isBlank() || request.title().length() > 100)
-				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position title");
-			return request.title().trim();
-		}
+
+	private final SessionVerification sessions;
+
+	public AddPositionValidator(SessionVerification sessions) {
+		this.sessions = sessions;
+	}
+	
+	Optional<Employee> employee(HttpServletRequest request) {
+		return sessions.verifyEmployeeSession(request);
+	}
+	
+	String title(PositionRequest request) {
+		if (request == null || request.title() == null || request.title().isBlank() || request.title().length() > 100)
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid position title");
+		
+		return request.title().trim();
+	}
 	
 }

@@ -16,8 +16,13 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/positions")
 @Tag(name = "Job positions")
 public interface UpdatePositionActiveApi {
+	
 	@PatchMapping(path = "/{id}/active", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(summary = "Update a position's active status")
-	ResponseEntity<JobPosition> updateActiveStatus(@PathVariable int id,
-			@RequestBody ActiveRequest request, HttpServletRequest httpRequest);
+	ResponseEntity<JobPosition> updateActiveStatus(
+		@PathVariable int id,
+		@RequestBody ActiveRequest request,
+		HttpServletRequest httpRequest
+	);
+
 }

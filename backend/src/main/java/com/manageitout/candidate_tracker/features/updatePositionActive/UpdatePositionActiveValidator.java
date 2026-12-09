@@ -11,12 +11,21 @@ import com.manageitout.candidate_tracker.features.updatePositionActive.contracts
 
 @Component
 public class UpdatePositionActiveValidator {
-		private final SessionVerification sessions;
-		public UpdatePositionActiveValidator(SessionVerification sessions) { this.sessions = sessions; }
-		Optional<Employee> employee(HttpServletRequest request) { return sessions.verifyEmployeeSession(request); }
-		boolean active(ActiveRequest request) {
-			if (request == null || request.active() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Active status is required");
-			return request.active();
-		}
+
+	private final SessionVerification sessions;
+
+	public UpdatePositionActiveValidator(SessionVerification sessions) {
+		this.sessions = sessions;
+	}
+	
+	Optional<Employee> employee(HttpServletRequest request) {
+		return sessions.verifyEmployeeSession(request);
+	}
+
+	boolean active(ActiveRequest request) {
+		if (request == null || request.active() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Active status is required");
+		
+		return request.active();
+	}
 	
 }

@@ -14,8 +14,12 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/applications/{applicationId}")
 @Tag(name = "Application status")
 public interface GetStatusLogsApi {
+
 	@GetMapping("/status-history")
 	@Operation(summary = "List application status history")
 	ResponseEntity<List<StatusLogResponse>> getStatusLogs(
-			@PathVariable int applicationId, HttpServletRequest request);
+		@PathVariable int applicationId,
+		HttpServletRequest request
+	);
+	
 }

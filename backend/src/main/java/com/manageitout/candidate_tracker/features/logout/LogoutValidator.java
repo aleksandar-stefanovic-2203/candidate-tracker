@@ -6,7 +6,9 @@ import jakarta.servlet.http.HttpSession;
 
 @Component
 public class LogoutValidator {
-		public LogoutValidator() {}
-		HttpSession currentSession(HttpServletRequest request) { return request.getSession(false); }
+
+	public LogoutValidator() {}
 	
+	HttpSession currentSession(HttpServletRequest request) { return request.getSession(false); }
+
 }

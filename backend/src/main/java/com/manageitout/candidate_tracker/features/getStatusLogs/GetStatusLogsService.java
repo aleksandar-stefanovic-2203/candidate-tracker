@@ -9,15 +9,19 @@ import com.manageitout.candidate_tracker.features.getStatusLogs.contracts.*;
 
 @Service
 public class GetStatusLogsService {
-		private final ApplicationRepository applications;
-		private final ApplicationStatusLogRepository logs;
-		public GetStatusLogsService(ApplicationRepository applications, ApplicationStatusLogRepository logs) {
-			this.applications = applications;
-			this.logs = logs;
-		}
-		Optional<List<StatusLogResponse>> get(int applicationId) {
-			if (applications.findById(applicationId).isEmpty()) return Optional.empty();
-			return Optional.of(logs.findByApplicationId(applicationId).stream().map(StatusLogResponse::from).toList());
-		}
+
+	private final ApplicationRepository applications;
+	private final ApplicationStatusLogRepository logs;
+	
+	public GetStatusLogsService(ApplicationRepository applications, ApplicationStatusLogRepository logs) {
+		this.applications = applications;
+		this.logs = logs;
+	}
+
+	Optional<List<StatusLogResponse>> get(int applicationId) {
+		if (applications.findById(applicationId).isEmpty()) return Optional.empty();
+		
+		return Optional.of(logs.findByApplicationId(applicationId).stream().map(StatusLogResponse::from).toList());
+	}
 	
 }

@@ -43,9 +43,12 @@ public class EmployeeProvisioningValidator {
 		if (!EMAIL_PATTERN.matcher(email).matches()) {
 			throw new IllegalStateException("Provisioned employee email is invalid.");
 		}
+
 		return Optional.of(new EmployeeProvisioningRequest(
 				name,
 				email.toLowerCase(Locale.ROOT),
-				request.password()));
+				request.password()
+			)
+		);
 	}
 }

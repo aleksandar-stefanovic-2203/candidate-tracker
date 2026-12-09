@@ -12,13 +12,22 @@ import com.manageitout.candidate_tracker.features.updateStatus.contracts.*;
 
 @Component
 public class UpdateStatusValidator {
+
 		private final SessionVerification sessions;
-		public UpdateStatusValidator(SessionVerification sessions) { this.sessions = sessions; }
-		Optional<Employee> employee(HttpServletRequest request) { return sessions.verifyEmployeeSession(request); }
+
+		public UpdateStatusValidator(SessionVerification sessions) {
+			this.sessions = sessions;
+		}
+		
+		Optional<Employee> employee(HttpServletRequest request) {
+			return sessions.verifyEmployeeSession(request);
+		}
+		
 		ApplicationStatus validate(StatusRequest request) {
 			if (request == null || request.status() == null) {
 				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status is required");
 			}
+			
 			return request.status();
 		}
 	

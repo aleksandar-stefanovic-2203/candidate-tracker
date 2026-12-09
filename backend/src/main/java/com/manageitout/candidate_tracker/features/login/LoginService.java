@@ -12,18 +12,23 @@ import com.manageitout.candidate_tracker.features.login.contracts.*;
 
 @Service
 public class LoginService {
+
 		private final EmployeeRepository employees;
 		private final PasswordEncoder encoder;
 		private final String dummyHash;
+
 		public LoginService(EmployeeRepository employees, PasswordEncoder encoder) {
 			this.employees = employees;
 			this.encoder = encoder;
 			this.dummyHash = encoder.encode(UUID.randomUUID().toString());
 		}
+
 		Optional<Employee> login(LoginRequest request) {
 			Employee employee = employees.findFirstByEmailIgnoreCase(request.email()).orElse(null);
 			boolean matches = encoder.matches(request.password(), employee == null ? dummyHash : employee.getPasswordHash());
 			OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+			
+			// TODO: extract to sub-service
 			if (employee == null) return Optional.empty();
 			if (employee.getLockedUntil() != null && employee.getLockedUntil().isAfter(now)) return Optional.empty();
 			if (employee.getLockedUntil() != null) {
@@ -48,6 +53,8 @@ public class LoginService {
 				employee.setLockedUntil(null);
 				employees.save(employee);
 			}
+			// -----------------------------
+
 			return Optional.of(employee);
 		}
 	

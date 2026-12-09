@@ -17,14 +17,17 @@ import com.manageitout.candidate_tracker.features.submitApplication.contracts.*;
 
 @Service
 public class SubmitApplicationService {
+
 		private final ApplicationRepository applications;
 		private final JobPositionRepository positions;
 		private final CVRepository cvs;
+
 		public SubmitApplicationService(ApplicationRepository applications, JobPositionRepository positions, CVRepository cvs) {
 			this.applications = applications;
 			this.positions = positions;
 			this.cvs = cvs;
 		}
+		
 		Map<String, Object> submit(ApplicationSubmission submission) {
 			JobPosition position = null;
 			if (submission.jobPositionId() != null) {

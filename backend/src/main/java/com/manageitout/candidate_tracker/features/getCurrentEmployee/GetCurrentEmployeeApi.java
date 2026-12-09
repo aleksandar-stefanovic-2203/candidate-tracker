@@ -12,7 +12,11 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/employees")
 @Tag(name = "Employees")
 public interface GetCurrentEmployeeApi {
+
 	@GetMapping("/me")
 	@Operation(summary = "Get the authenticated employee")
-	ResponseEntity<EmployeeProfile> currentEmployee(HttpServletRequest request);
+	ResponseEntity<EmployeeProfile> currentEmployee(
+		HttpServletRequest request
+	);
+
 }
