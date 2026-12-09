@@ -46,18 +46,18 @@ import com.manageitout.candidate_tracker.common.models.ApplicationStatus;
 import com.manageitout.candidate_tracker.common.models.Employee;
 import com.manageitout.candidate_tracker.common.models.JobPosition;
 import com.manageitout.candidate_tracker.common.security.SessionVerification;
-import com.manageitout.candidate_tracker.features.getApplications.GetApplicationsController;
-import com.manageitout.candidate_tracker.features.getApplications.GetApplicationsValidator;
-import com.manageitout.candidate_tracker.features.getApplications.GetApplicationsService;
-import com.manageitout.candidate_tracker.features.getApplication.GetApplicationController;
-import com.manageitout.candidate_tracker.features.getApplication.GetApplicationValidator;
-import com.manageitout.candidate_tracker.features.getApplication.GetApplicationService;
-import com.manageitout.candidate_tracker.features.getApplicationCv.GetApplicationCvController;
-import com.manageitout.candidate_tracker.features.getApplicationCv.GetApplicationCvValidator;
-import com.manageitout.candidate_tracker.features.getApplicationCv.GetApplicationCvService;
-import com.manageitout.candidate_tracker.features.submitApplication.SubmitApplicationController;
-import com.manageitout.candidate_tracker.features.submitApplication.SubmitApplicationValidator;
-import com.manageitout.candidate_tracker.features.submitApplication.SubmitApplicationService;
+import com.manageitout.candidate_tracker.features.application.getAll.GetApplicationsController;
+import com.manageitout.candidate_tracker.features.application.getAll.GetApplicationsValidator;
+import com.manageitout.candidate_tracker.features.application.getAll.GetApplicationsService;
+import com.manageitout.candidate_tracker.features.application.get.GetApplicationController;
+import com.manageitout.candidate_tracker.features.application.get.GetApplicationValidator;
+import com.manageitout.candidate_tracker.features.application.get.GetApplicationService;
+import com.manageitout.candidate_tracker.features.application.getCv.GetApplicationCvController;
+import com.manageitout.candidate_tracker.features.application.getCv.GetApplicationCvValidator;
+import com.manageitout.candidate_tracker.features.application.getCv.GetApplicationCvService;
+import com.manageitout.candidate_tracker.features.application.submit.SubmitApplicationController;
+import com.manageitout.candidate_tracker.features.application.submit.SubmitApplicationValidator;
+import com.manageitout.candidate_tracker.features.application.submit.SubmitApplicationService;
 
 class ApplicationControllerTest {
 

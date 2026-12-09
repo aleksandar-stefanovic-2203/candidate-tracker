@@ -27,18 +27,18 @@ import com.manageitout.candidate_tracker.common.dao.JobPositionRepository;
 import com.manageitout.candidate_tracker.common.models.Employee;
 import com.manageitout.candidate_tracker.common.models.JobPosition;
 import com.manageitout.candidate_tracker.common.security.SessionVerification;
-import com.manageitout.candidate_tracker.features.addPosition.AddPositionController;
-import com.manageitout.candidate_tracker.features.addPosition.AddPositionValidator;
-import com.manageitout.candidate_tracker.features.addPosition.AddPositionService;
-import com.manageitout.candidate_tracker.features.getJobPositions.GetJobPositionsController;
-import com.manageitout.candidate_tracker.features.getJobPositions.GetJobPositionsValidator;
-import com.manageitout.candidate_tracker.features.getJobPositions.GetJobPositionsService;
-import com.manageitout.candidate_tracker.features.renamePosition.RenamePositionController;
-import com.manageitout.candidate_tracker.features.renamePosition.RenamePositionValidator;
-import com.manageitout.candidate_tracker.features.renamePosition.RenamePositionService;
-import com.manageitout.candidate_tracker.features.updatePositionActive.UpdatePositionActiveController;
-import com.manageitout.candidate_tracker.features.updatePositionActive.UpdatePositionActiveValidator;
-import com.manageitout.candidate_tracker.features.updatePositionActive.UpdatePositionActiveService;
+import com.manageitout.candidate_tracker.features.position.add.AddPositionController;
+import com.manageitout.candidate_tracker.features.position.add.AddPositionValidator;
+import com.manageitout.candidate_tracker.features.position.add.AddPositionService;
+import com.manageitout.candidate_tracker.features.position.get.GetJobPositionsController;
+import com.manageitout.candidate_tracker.features.position.get.GetJobPositionsValidator;
+import com.manageitout.candidate_tracker.features.position.get.GetJobPositionsService;
+import com.manageitout.candidate_tracker.features.position.rename.RenamePositionController;
+import com.manageitout.candidate_tracker.features.position.rename.RenamePositionValidator;
+import com.manageitout.candidate_tracker.features.position.rename.RenamePositionService;
+import com.manageitout.candidate_tracker.features.position.updateActive.UpdatePositionActiveController;
+import com.manageitout.candidate_tracker.features.position.updateActive.UpdatePositionActiveValidator;
+import com.manageitout.candidate_tracker.features.position.updateActive.UpdatePositionActiveService;
 
 class JobPositionControllerTest {
 

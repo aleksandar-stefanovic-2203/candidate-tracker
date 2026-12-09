@@ -27,12 +27,12 @@ import com.manageitout.candidate_tracker.common.models.Application;
 import com.manageitout.candidate_tracker.common.models.Employee;
 import com.manageitout.candidate_tracker.common.models.Note;
 import com.manageitout.candidate_tracker.common.security.SessionVerification;
-import com.manageitout.candidate_tracker.features.addNote.AddNoteController;
-import com.manageitout.candidate_tracker.features.addNote.AddNoteValidator;
-import com.manageitout.candidate_tracker.features.addNote.AddNoteService;
-import com.manageitout.candidate_tracker.features.getNotes.GetNotesController;
-import com.manageitout.candidate_tracker.features.getNotes.GetNotesValidator;
-import com.manageitout.candidate_tracker.features.getNotes.GetNotesService;
+import com.manageitout.candidate_tracker.features.application.addNote.AddNoteController;
+import com.manageitout.candidate_tracker.features.application.addNote.AddNoteValidator;
+import com.manageitout.candidate_tracker.features.application.addNote.AddNoteService;
+import com.manageitout.candidate_tracker.features.application.getNotes.GetNotesController;
+import com.manageitout.candidate_tracker.features.application.getNotes.GetNotesValidator;
+import com.manageitout.candidate_tracker.features.application.getNotes.GetNotesService;
 
 class ApplicationNoteControllerTest {
 

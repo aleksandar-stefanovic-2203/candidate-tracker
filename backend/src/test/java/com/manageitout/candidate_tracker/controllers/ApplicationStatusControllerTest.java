@@ -28,12 +28,12 @@ import com.manageitout.candidate_tracker.common.models.ApplicationStatus;
 import com.manageitout.candidate_tracker.common.models.ApplicationStatusLog;
 import com.manageitout.candidate_tracker.common.models.Employee;
 import com.manageitout.candidate_tracker.common.security.SessionVerification;
-import com.manageitout.candidate_tracker.features.getStatusLogs.GetStatusLogsController;
-import com.manageitout.candidate_tracker.features.getStatusLogs.GetStatusLogsValidator;
-import com.manageitout.candidate_tracker.features.getStatusLogs.GetStatusLogsService;
-import com.manageitout.candidate_tracker.features.updateStatus.UpdateStatusController;
-import com.manageitout.candidate_tracker.features.updateStatus.UpdateStatusValidator;
-import com.manageitout.candidate_tracker.features.updateStatus.UpdateStatusService;
+import com.manageitout.candidate_tracker.features.application.getStatusLogs.GetStatusLogsController;
+import com.manageitout.candidate_tracker.features.application.getStatusLogs.GetStatusLogsValidator;
+import com.manageitout.candidate_tracker.features.application.getStatusLogs.GetStatusLogsService;
+import com.manageitout.candidate_tracker.features.application.updateStatus.UpdateStatusController;
+import com.manageitout.candidate_tracker.features.application.updateStatus.UpdateStatusValidator;
+import com.manageitout.candidate_tracker.features.application.updateStatus.UpdateStatusService;
 
 class ApplicationStatusControllerTest {
 

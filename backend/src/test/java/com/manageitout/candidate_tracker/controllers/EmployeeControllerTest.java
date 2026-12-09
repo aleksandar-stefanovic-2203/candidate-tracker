@@ -24,18 +24,18 @@ import org.springframework.mock.web.MockHttpSession;
 import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
 import com.manageitout.candidate_tracker.common.models.Employee;
 import com.manageitout.candidate_tracker.common.security.SessionVerification;
-import com.manageitout.candidate_tracker.features.changePassword.ChangePasswordController;
-import com.manageitout.candidate_tracker.features.changePassword.ChangePasswordValidator;
-import com.manageitout.candidate_tracker.features.changePassword.ChangePasswordService;
-import com.manageitout.candidate_tracker.features.getCurrentEmployee.GetCurrentEmployeeController;
-import com.manageitout.candidate_tracker.features.getCurrentEmployee.GetCurrentEmployeeValidator;
-import com.manageitout.candidate_tracker.features.getCurrentEmployee.GetCurrentEmployeeService;
-import com.manageitout.candidate_tracker.features.login.LoginController;
-import com.manageitout.candidate_tracker.features.login.LoginValidator;
-import com.manageitout.candidate_tracker.features.login.LoginService;
-import com.manageitout.candidate_tracker.features.logout.LogoutController;
-import com.manageitout.candidate_tracker.features.logout.LogoutValidator;
-import com.manageitout.candidate_tracker.features.logout.LogoutService;
+import com.manageitout.candidate_tracker.features.employee.changePassword.ChangePasswordController;
+import com.manageitout.candidate_tracker.features.employee.changePassword.ChangePasswordValidator;
+import com.manageitout.candidate_tracker.features.employee.changePassword.ChangePasswordService;
+import com.manageitout.candidate_tracker.features.employee.getCurrent.GetCurrentEmployeeController;
+import com.manageitout.candidate_tracker.features.employee.getCurrent.GetCurrentEmployeeValidator;
+import com.manageitout.candidate_tracker.features.employee.getCurrent.GetCurrentEmployeeService;
+import com.manageitout.candidate_tracker.features.employee.login.LoginController;
+import com.manageitout.candidate_tracker.features.employee.login.LoginValidator;
+import com.manageitout.candidate_tracker.features.employee.login.LoginService;
+import com.manageitout.candidate_tracker.features.employee.logout.LogoutController;
+import com.manageitout.candidate_tracker.features.employee.logout.LogoutValidator;
+import com.manageitout.candidate_tracker.features.employee.logout.LogoutService;
 
 class EmployeeControllerTest {
 
