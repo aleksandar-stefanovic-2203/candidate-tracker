@@ -117,7 +117,7 @@ Open `http://localhost:4300`. The development server proxies API requests to `ht
 
 ## Run with Docker Compose
 
-Docker Compose starts PostgreSQL, applies the Flyway migrations, and builds and starts the Spring Boot API and Angular frontend. Requirements: Docker with the Compose plugin.
+Docker Compose starts PostgreSQL, Mailpit, the Spring Boot API, and Angular frontend, and applies the Flyway migrations. Requirements: Docker with the Compose plugin.
 
 ```powershell
 docker compose up --build -d
@@ -125,7 +125,9 @@ docker compose ps
 docker compose logs api frontend
 ```
 
-The frontend is available at `http://localhost:4200`, the API at `http://localhost:8080`, and PostgreSQL at `localhost:5432` by default. The frontend's Nginx server forwards `/api` requests to the API container. Set `FRONTEND_PORT`, `API_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, or `POSTGRES_PORT` in a `.env` file to override the ports and database settings; do not use the development password outside local development.
+The frontend is available at `http://localhost:4200`, the API at `http://localhost:8080`, PostgreSQL at `localhost:5432`, and the Mailpit inbox at `http://localhost:8025` by default. The API is configured to send SMTP mail through `mailpit:1025`; SMTP is also available from the host at `localhost:1025`. The published Mailpit ports are bound to localhost. The generic `EmailSender` interface and `SmtpEmailSender` adapter are in `common/email`; no feature currently sends email.
+
+The frontend's Nginx server forwards `/api` requests to the API container. Set `FRONTEND_PORT`, `API_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS_ENABLE`, or `MAIL_FROM` in a `.env` file to override local settings. Keep SMTP credentials and the database password out of version control.
 
 The Docker frontend serves a static build and does not live-reload source changes. Rebuild and recreate it after frontend edits:
 
