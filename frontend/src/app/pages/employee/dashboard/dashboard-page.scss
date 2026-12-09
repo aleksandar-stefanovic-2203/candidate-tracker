@@ -96,6 +96,36 @@ h1 {
   outline-offset: 3px;
 }
 
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+  color: #bdc9df;
+  font-size: 13px;
+}
+
+.pagination-controls button {
+  padding: 8px 12px;
+  border: 1px solid rgba(141, 180, 255, 0.3);
+  border-radius: 7px;
+  background: #101b32;
+  color: #a9c5ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pagination-controls button:focus-visible {
+  outline: 2px solid #3383fa;
+  outline-offset: 2px;
+}
+
+.pagination-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .application-table {
   width: 100%;
   min-width: 1000px;

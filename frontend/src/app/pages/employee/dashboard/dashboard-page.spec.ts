@@ -75,6 +75,64 @@ describe('EmployeeDashboardPage', () => {
     expect(component.statusLabel('POTENTIAL_CANDIDATE')).toBe('Potencijalni kandidat');
   });
 
+  it('displays 20 applications per page and resets pagination when filtering', () => {
+    const fixture = TestBed.createComponent(EmployeeDashboardPage);
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/positions').flush([]);
+    httpTesting.expectOne('/api/applications').flush(
+      Array.from({ length: 21 }, (_, index) => {
+        const number = index + 1;
+        return {
+          id: number,
+          name: `Candidate ${number}`,
+          email: `candidate${number}@example.com`,
+          phoneNumber: '+381601234567',
+          jobPosition: null,
+          recommendation: 'Website',
+          cvOriginalName: 'resume.pdf',
+          cvStoredName: `stored-cv-${number}.pdf`,
+          cvSizeBytes: 1200,
+          message: null,
+          consentGivenAt: '2026-03-14T10:15:30Z',
+          receivedAt: new Date(Date.UTC(2026, 0, number)).toISOString(),
+          status: 'NEW',
+        };
+      }),
+    );
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(20);
+    expect(fixture.nativeElement.textContent).toContain('Strana 1 od 2');
+    expect(
+      Array.from(
+        fixture.nativeElement.querySelectorAll('tbody tr td:first-child'),
+        (cell: HTMLTableCellElement) => cell.textContent?.trim(),
+      ),
+    ).not.toContain('Candidate 1');
+
+    const nextButton = fixture.nativeElement.querySelectorAll(
+      '.pagination-controls button',
+    )[1] as HTMLButtonElement;
+    nextButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('Candidate 1');
+    expect(fixture.nativeElement.textContent).toContain('Strana 2 od 2');
+
+    const searchInput = fixture.nativeElement.querySelector(
+      'input[type="search"]',
+    ) as HTMLInputElement;
+    searchInput.value = 'candidate21@example.com';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('Candidate 21');
+    expect(fixture.nativeElement.textContent).not.toContain('Strana 2 od 2');
+  });
+
   it('filters applications by status and position, and can clear filters', () => {
     const fixture = TestBed.createComponent(EmployeeDashboardPage);
     fixture.detectChanges();

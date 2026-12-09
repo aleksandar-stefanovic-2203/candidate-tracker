@@ -20,6 +20,7 @@ const APPLICATION_STATUSES: ApplicationStatus[] = [
   'REJECTED',
   'POTENTIAL_CANDIDATE',
 ];
+const APPLICATIONS_PER_PAGE = 20;
 const GENERAL_APPLICATION_FILTER = 'general';
 
 @Component({
@@ -40,10 +41,18 @@ export class EmployeeDashboardPage implements OnInit {
   readonly searchQuery = signal('');
   readonly statusFilter = signal<ApplicationStatus | ''>('');
   readonly positionFilter = signal('');
+  readonly currentPage = signal(1);
   readonly statusOptions = APPLICATION_STATUSES.map((status) => ({
     value: status,
     label: APPLICATION_STATUS_LABELS[status],
   }));
+  readonly totalPages = computed(() =>
+    Math.ceil(this.filteredApplications().length / APPLICATIONS_PER_PAGE),
+  );
+  readonly pagedApplications = computed(() => {
+    const start = (this.currentPage() - 1) * APPLICATIONS_PER_PAGE;
+    return this.filteredApplications().slice(start, start + APPLICATIONS_PER_PAGE);
+  });
   readonly positionOptions = computed(() => {
     const options = new Map<string, string>();
     for (const position of this.positions()) {
@@ -147,22 +156,31 @@ export class EmployeeDashboardPage implements OnInit {
   setSearchQuery(event: Event): void {
     const value = (event.target as HTMLInputElement | null)?.value ?? '';
     this.searchQuery.set(value);
+    this.currentPage.set(1);
   }
 
   setStatusFilter(event: Event): void {
     const value = (event.target as HTMLSelectElement | null)?.value ?? '';
     this.statusFilter.set(APPLICATION_STATUSES.find((status) => status === value) ?? '');
+    this.currentPage.set(1);
   }
 
   setPositionFilter(event: Event): void {
     const value = (event.target as HTMLSelectElement | null)?.value ?? '';
     const isPositionOption = this.positionOptions().some((option) => option.value === value);
     this.positionFilter.set(value === '' || isPositionOption ? value : '');
+    this.currentPage.set(1);
+  }
+
+  setPage(page: number): void {
+    const lastPage = Math.max(this.totalPages(), 1);
+    this.currentPage.set(Math.min(Math.max(page, 1), lastPage));
   }
 
   clearFilters(): void {
     this.searchQuery.set('');
     this.statusFilter.set('');
     this.positionFilter.set('');
+    this.currentPage.set(1);
   }
 }

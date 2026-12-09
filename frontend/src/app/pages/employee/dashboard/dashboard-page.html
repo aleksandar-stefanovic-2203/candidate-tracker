@@ -2,7 +2,7 @@
   <header class="page-heading">
     <h1 id="applications-title">Prijave kandidata</h1>
     @if (!isLoading() && !loadError()) {
-      <p>Prikazano {{ filteredApplications().length }} od {{ applications().length }} prijava</p>
+      <p>Pronađeno {{ filteredApplications().length }} od {{ applications().length }} prijava</p>
     }
   </header>
 
@@ -67,7 +67,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (application of filteredApplications(); track application.id) {
+            @for (application of pagedApplications(); track application.id) {
               <tr
                 tabindex="0"
                 [attr.aria-label]="'Otvori detalje prijave za ' + application.name"
@@ -85,6 +85,25 @@
           </tbody>
         </table>
       </div>
+      @if (totalPages() > 1) {
+        <nav class="pagination-controls" aria-label="Paginacija prijava">
+          <button
+            type="button"
+            [disabled]="currentPage() === 1"
+            (click)="setPage(currentPage() - 1)"
+          >
+            Prethodna
+          </button>
+          <span>Strana {{ currentPage() }} od {{ totalPages() }}</span>
+          <button
+            type="button"
+            [disabled]="currentPage() === totalPages()"
+            (click)="setPage(currentPage() + 1)"
+          >
+            Sledeća
+          </button>
+        </nav>
+      }
     }
   }
 </section>
