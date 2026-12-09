@@ -9,7 +9,7 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | Method | Path | Query params | Access | Description |
 |---|---|---|---|---|
 | GET | `/api/positions` | Optional `active` boolean: `true` for active positions, `false` for inactive. If omitted, returns all positions. | public | List positions |
-| GET | `/api/applications` | — | employee session | List all applications |
+| GET | `/api/applications` | — | employee session | List all applications; the API does not paginate or search |
 | GET | `/api/applications/{id}` | — | employee session | Get one application by ID |
 | GET | `/api/applications/{id}/cv` | Optional `download` boolean: defaults to `false` for inline preview; set to `true` to download the PDF. | employee session | Preview or download an application's CV |
 | GET | `/api/applications/{id}/notes` | — | employee session | List notes for an application |
@@ -65,7 +65,7 @@ Password changes require the current password and a new password of 12–72 char
 
 Employee login blocks an account after five consecutive incorrect passwords for 15 minutes. Successful login or waiting for the lockout period resets the failed-attempt count. Login rejection always uses the same `401` response so the UI does not reveal whether an email belongs to an account.
 
-The applications endpoint returns all application records, including candidate contact details, application status, and job position (which may be `null`), and requires an active employee session. Candidate application submission remains public.
+`GET /api/applications` returns all application records, including candidate contact details, application status, and job position (which may be `null`), and requires an active employee session. Pagination (20 per page) and filtering by candidate name/email, status, and position are performed client-side by the employee dashboard; the API does not accept pagination or search parameters. Candidate application submission remains public.
 
 `GET /api/applications/{id}` returns one application or `404` if it does not exist. `GET /api/applications/{id}/cv` returns the associated PDF inline by default; add `?download=true` to return it as a download. Both endpoints require an active employee session, and the CV endpoint returns `404` if the application or its CV is missing.
 
