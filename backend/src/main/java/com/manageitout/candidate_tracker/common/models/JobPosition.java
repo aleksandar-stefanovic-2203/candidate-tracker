@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.models;
+package com.manageitout.candidate_tracker.common.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

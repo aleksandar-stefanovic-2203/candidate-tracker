@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.security;
+package com.manageitout.candidate_tracker.features.register;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.manageitout.candidate_tracker.dao.EmployeeRepository;
-import com.manageitout.candidate_tracker.models.Employee;
+import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.common.models.Employee;
 
 class EmployeeProvisioningRunnerTest {
 
@@ -21,12 +21,13 @@ class EmployeeProvisioningRunnerTest {
 	void createsEmployeeWithEncodedPasswordAtStartup() {
 		EmployeeRepository repository = mock(EmployeeRepository.class);
 		PasswordEncoder encoder = mock(PasswordEncoder.class);
+		EmployeeProvisioningService service = new EmployeeProvisioningService(
+				repository, encoder, new EmployeeProvisioningValidator());
 		when(repository.findFirstByEmailIgnoreCase("zaposleni@firma.rs")).thenReturn(Optional.empty());
 		when(encoder.encode("Probna-Lozinka-01")).thenReturn("{bcrypt}encoded");
 
 		EmployeeProvisioningRunner runner = new EmployeeProvisioningRunner(
-				repository,
-				encoder,
+				service,
 				"Ime Prezime",
 				"Zaposleni@Firma.rs",
 				"Probna-Lozinka-01");
@@ -44,8 +45,10 @@ class EmployeeProvisioningRunnerTest {
 	void skipsProvisioningWhenConfigurationIsEmpty() {
 		EmployeeRepository repository = mock(EmployeeRepository.class);
 		PasswordEncoder encoder = mock(PasswordEncoder.class);
+		EmployeeProvisioningService service = new EmployeeProvisioningService(
+				repository, encoder, new EmployeeProvisioningValidator());
 		EmployeeProvisioningRunner runner = new EmployeeProvisioningRunner(
-				repository, encoder, "", "", "");
+				service, "", "", "");
 
 		runner.run(new DefaultApplicationArguments());
 
@@ -56,13 +59,14 @@ class EmployeeProvisioningRunnerTest {
 	void doesNotReplaceExistingEmployee() {
 		EmployeeRepository repository = mock(EmployeeRepository.class);
 		PasswordEncoder encoder = mock(PasswordEncoder.class);
+		EmployeeProvisioningService service = new EmployeeProvisioningService(
+				repository, encoder, new EmployeeProvisioningValidator());
 		Employee existing = new Employee();
 		existing.setEmail("zaposleni@firma.rs");
 		when(repository.findFirstByEmailIgnoreCase("zaposleni@firma.rs")).thenReturn(Optional.of(existing));
 
 		EmployeeProvisioningRunner runner = new EmployeeProvisioningRunner(
-				repository,
-				encoder,
+				service,
 				"Ime Prezime",
 				"zaposleni@firma.rs",
 				"Probna-Lozinka-01");
@@ -76,9 +80,10 @@ class EmployeeProvisioningRunnerTest {
 	void rejectsPartialProvisioningConfiguration() {
 		EmployeeRepository repository = mock(EmployeeRepository.class);
 		PasswordEncoder encoder = mock(PasswordEncoder.class);
+		EmployeeProvisioningService service = new EmployeeProvisioningService(
+				repository, encoder, new EmployeeProvisioningValidator());
 		EmployeeProvisioningRunner runner = new EmployeeProvisioningRunner(
-				repository,
-				encoder,
+				service,
 				"Ime Prezime",
 				"",
 				"Probna-Lozinka-01");

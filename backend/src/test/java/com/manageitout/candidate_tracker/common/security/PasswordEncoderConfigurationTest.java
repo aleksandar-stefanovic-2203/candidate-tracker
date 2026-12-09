@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.security;
+package com.manageitout.candidate_tracker.common.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

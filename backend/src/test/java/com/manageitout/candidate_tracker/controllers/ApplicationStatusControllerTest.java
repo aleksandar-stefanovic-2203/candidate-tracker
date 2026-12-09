@@ -20,15 +20,20 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.manageitout.candidate_tracker.controllers.application.ApplicationStatusController;
-import com.manageitout.candidate_tracker.dao.ApplicationRepository;
-import com.manageitout.candidate_tracker.dao.ApplicationStatusLogRepository;
-import com.manageitout.candidate_tracker.dao.EmployeeRepository;
-import com.manageitout.candidate_tracker.models.Application;
-import com.manageitout.candidate_tracker.models.ApplicationStatus;
-import com.manageitout.candidate_tracker.models.ApplicationStatusLog;
-import com.manageitout.candidate_tracker.models.Employee;
-import com.manageitout.candidate_tracker.security.SessionVerification;
+import com.manageitout.candidate_tracker.common.dao.ApplicationRepository;
+import com.manageitout.candidate_tracker.common.dao.ApplicationStatusLogRepository;
+import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.common.models.Application;
+import com.manageitout.candidate_tracker.common.models.ApplicationStatus;
+import com.manageitout.candidate_tracker.common.models.ApplicationStatusLog;
+import com.manageitout.candidate_tracker.common.models.Employee;
+import com.manageitout.candidate_tracker.common.security.SessionVerification;
+import com.manageitout.candidate_tracker.features.getStatusLogs.GetStatusLogsController;
+import com.manageitout.candidate_tracker.features.getStatusLogs.GetStatusLogsValidator;
+import com.manageitout.candidate_tracker.features.getStatusLogs.GetStatusLogsService;
+import com.manageitout.candidate_tracker.features.updateStatus.UpdateStatusController;
+import com.manageitout.candidate_tracker.features.updateStatus.UpdateStatusValidator;
+import com.manageitout.candidate_tracker.features.updateStatus.UpdateStatusService;
 
 class ApplicationStatusControllerTest {
 
@@ -43,10 +48,13 @@ class ApplicationStatusControllerTest {
 		statusLogRepository = mock(ApplicationStatusLogRepository.class);
 		employeeRepository = mock(EmployeeRepository.class);
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new ApplicationStatusController(
-						applicationRepository,
-						statusLogRepository,
-						new SessionVerification(employeeRepository)))
+				.standaloneSetup(
+						new UpdateStatusController(
+								new UpdateStatusValidator(new SessionVerification(employeeRepository)),
+								new UpdateStatusService(applicationRepository, statusLogRepository)),
+						new GetStatusLogsController(
+								new GetStatusLogsValidator(new SessionVerification(employeeRepository)),
+								new GetStatusLogsService(applicationRepository, statusLogRepository)))
 				.build();
 	}
 

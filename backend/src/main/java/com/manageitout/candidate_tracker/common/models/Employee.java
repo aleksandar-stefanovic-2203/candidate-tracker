@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.models;
+package com.manageitout.candidate_tracker.common.models;
 
 import java.time.OffsetDateTime;
 

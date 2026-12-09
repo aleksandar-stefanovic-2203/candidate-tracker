@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.openapi;
+package com.manageitout.candidate_tracker.common.openapi;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

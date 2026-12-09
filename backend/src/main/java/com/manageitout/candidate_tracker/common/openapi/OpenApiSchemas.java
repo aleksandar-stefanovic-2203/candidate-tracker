@@ -1,8 +1,8 @@
-package com.manageitout.candidate_tracker.openapi;
+package com.manageitout.candidate_tracker.common.openapi;
 
 import java.time.OffsetDateTime;
 
-import com.manageitout.candidate_tracker.models.ApplicationStatus;
+import com.manageitout.candidate_tracker.common.models.ApplicationStatus;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

@@ -12,6 +12,8 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | GET | `/api/applications` | — | employee session | List all applications |
 | GET | `/api/applications/{id}` | — | employee session | Get one application by ID |
 | GET | `/api/applications/{id}/cv` | Optional `download` boolean: defaults to `false` for inline preview; set to `true` to download the PDF. | employee session | Preview or download an application's CV |
+| GET | `/api/applications/{id}/notes` | — | employee session | List notes for an application |
+| GET | `/api/applications/{id}/status-history` | — | employee session | List status changes for an application |
 | GET | `/api/employees/me` | — | employee session | Get the signed-in employee |
 
 ### POST
@@ -19,6 +21,8 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | Method | Path | Request body | Access | Description |
 |---|---|---|---|---|
 | POST | `/api/applications` | `multipart/form-data` with an `application` part containing application details and a `cv` PDF file | public | Submit a new application |
+| POST | `/api/applications/{id}/notes` | JSON object with a `message` | employee session | Add a note to an application |
+| POST | `/api/positions` | JSON object with a `title` | employee session | Create a job position |
 | POST | `/api/employees/login` | JSON object with `email` and `password` | public | Authenticate an active employee |
 | POST | `/api/employees/logout` | — | employee session (optional) | Invalidate the current employee session |
 
@@ -27,6 +31,8 @@ Candidate Tracker is a web application for receiving job applications. Candidate
 | Method | Path | Request body | Access | Description |
 |---|---|---|---|---|
 | PATCH | `/api/positions/{id}/active` | JSON object with an `active` boolean | employee session | Change a position's active status |
+| PATCH | `/api/positions/{id}/title` | JSON object with a `title` | employee session | Rename a position |
+| PATCH | `/api/applications/{id}/status` | JSON object with a `status` | employee session | Update an application's status |
 
 ### PUT
 
@@ -129,4 +135,4 @@ docker compose up -d --build frontend
 
 If the page still shows cached assets, hard-refresh the browser.
 
-Flyway migrations live in `backend/src/main/resources/db/migration` and are applied by the API at startup after PostgreSQL becomes healthy. To stop the services while retaining database data, run `docker compose down`. To also delete the local database volume, run `docker compose down -v`.
+Flyway migrations live in `backend/src/main/java/com/manageitout/candidate_tracker/common/resources/db/migration` and are applied by the API at startup after PostgreSQL becomes healthy. To stop the services while retaining database data, run `docker compose down`. To also delete the local database volume, run `docker compose down -v`.

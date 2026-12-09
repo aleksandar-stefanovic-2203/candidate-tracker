@@ -22,12 +22,23 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.manageitout.candidate_tracker.controllers.job.JobPositionController;
-import com.manageitout.candidate_tracker.dao.EmployeeRepository;
-import com.manageitout.candidate_tracker.dao.JobPositionRepository;
-import com.manageitout.candidate_tracker.models.Employee;
-import com.manageitout.candidate_tracker.models.JobPosition;
-import com.manageitout.candidate_tracker.security.SessionVerification;
+import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.common.dao.JobPositionRepository;
+import com.manageitout.candidate_tracker.common.models.Employee;
+import com.manageitout.candidate_tracker.common.models.JobPosition;
+import com.manageitout.candidate_tracker.common.security.SessionVerification;
+import com.manageitout.candidate_tracker.features.addPosition.AddPositionController;
+import com.manageitout.candidate_tracker.features.addPosition.AddPositionValidator;
+import com.manageitout.candidate_tracker.features.addPosition.AddPositionService;
+import com.manageitout.candidate_tracker.features.getJobPositions.GetJobPositionsController;
+import com.manageitout.candidate_tracker.features.getJobPositions.GetJobPositionsValidator;
+import com.manageitout.candidate_tracker.features.getJobPositions.GetJobPositionsService;
+import com.manageitout.candidate_tracker.features.renamePosition.RenamePositionController;
+import com.manageitout.candidate_tracker.features.renamePosition.RenamePositionValidator;
+import com.manageitout.candidate_tracker.features.renamePosition.RenamePositionService;
+import com.manageitout.candidate_tracker.features.updatePositionActive.UpdatePositionActiveController;
+import com.manageitout.candidate_tracker.features.updatePositionActive.UpdatePositionActiveValidator;
+import com.manageitout.candidate_tracker.features.updatePositionActive.UpdatePositionActiveService;
 
 class JobPositionControllerTest {
 
@@ -40,9 +51,18 @@ class JobPositionControllerTest {
 		jobPositionRepository = mock(JobPositionRepository.class);
 		employeeRepository = mock(EmployeeRepository.class);
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new JobPositionController(
-						jobPositionRepository,
-						new SessionVerification(employeeRepository)))
+				.standaloneSetup(
+						new GetJobPositionsController(new GetJobPositionsValidator(),
+								new GetJobPositionsService(jobPositionRepository)),
+						new AddPositionController(
+								new AddPositionValidator(new SessionVerification(employeeRepository)),
+								new AddPositionService(jobPositionRepository)),
+						new UpdatePositionActiveController(
+								new UpdatePositionActiveValidator(new SessionVerification(employeeRepository)),
+								new UpdatePositionActiveService(jobPositionRepository)),
+						new RenamePositionController(
+								new RenamePositionValidator(new SessionVerification(employeeRepository)),
+								new RenamePositionService(jobPositionRepository)))
 				.build();
 	}
 

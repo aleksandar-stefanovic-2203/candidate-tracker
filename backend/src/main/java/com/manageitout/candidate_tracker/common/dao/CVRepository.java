@@ -1,4 +1,4 @@
-package com.manageitout.candidate_tracker.dao;
+package com.manageitout.candidate_tracker.common.dao;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

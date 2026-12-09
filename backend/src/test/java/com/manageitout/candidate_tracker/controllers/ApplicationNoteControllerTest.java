@@ -20,14 +20,19 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.manageitout.candidate_tracker.controllers.application.ApplicationNoteController;
-import com.manageitout.candidate_tracker.dao.ApplicationRepository;
-import com.manageitout.candidate_tracker.dao.EmployeeRepository;
-import com.manageitout.candidate_tracker.dao.NoteRepository;
-import com.manageitout.candidate_tracker.models.Application;
-import com.manageitout.candidate_tracker.models.Employee;
-import com.manageitout.candidate_tracker.models.Note;
-import com.manageitout.candidate_tracker.security.SessionVerification;
+import com.manageitout.candidate_tracker.common.dao.ApplicationRepository;
+import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.common.dao.NoteRepository;
+import com.manageitout.candidate_tracker.common.models.Application;
+import com.manageitout.candidate_tracker.common.models.Employee;
+import com.manageitout.candidate_tracker.common.models.Note;
+import com.manageitout.candidate_tracker.common.security.SessionVerification;
+import com.manageitout.candidate_tracker.features.addNote.AddNoteController;
+import com.manageitout.candidate_tracker.features.addNote.AddNoteValidator;
+import com.manageitout.candidate_tracker.features.addNote.AddNoteService;
+import com.manageitout.candidate_tracker.features.getNotes.GetNotesController;
+import com.manageitout.candidate_tracker.features.getNotes.GetNotesValidator;
+import com.manageitout.candidate_tracker.features.getNotes.GetNotesService;
 
 class ApplicationNoteControllerTest {
 
@@ -42,10 +47,13 @@ class ApplicationNoteControllerTest {
 		employeeRepository = mock(EmployeeRepository.class);
 		noteRepository = mock(NoteRepository.class);
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new ApplicationNoteController(
-						applicationRepository,
-						noteRepository,
-						new SessionVerification(employeeRepository)))
+				.standaloneSetup(
+						new AddNoteController(
+								new AddNoteValidator(new SessionVerification(employeeRepository)),
+								new AddNoteService(applicationRepository, noteRepository)),
+						new GetNotesController(
+								new GetNotesValidator(new SessionVerification(employeeRepository)),
+								new GetNotesService(applicationRepository, noteRepository)))
 				.build();
 	}
 

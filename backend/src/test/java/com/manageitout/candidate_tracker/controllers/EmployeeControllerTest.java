@@ -21,10 +21,21 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.mock.web.MockHttpSession;
 
-import com.manageitout.candidate_tracker.controllers.employee.EmployeeController;
-import com.manageitout.candidate_tracker.dao.EmployeeRepository;
-import com.manageitout.candidate_tracker.models.Employee;
-import com.manageitout.candidate_tracker.security.SessionVerification;
+import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.common.models.Employee;
+import com.manageitout.candidate_tracker.common.security.SessionVerification;
+import com.manageitout.candidate_tracker.features.changePassword.ChangePasswordController;
+import com.manageitout.candidate_tracker.features.changePassword.ChangePasswordValidator;
+import com.manageitout.candidate_tracker.features.changePassword.ChangePasswordService;
+import com.manageitout.candidate_tracker.features.getCurrentEmployee.GetCurrentEmployeeController;
+import com.manageitout.candidate_tracker.features.getCurrentEmployee.GetCurrentEmployeeValidator;
+import com.manageitout.candidate_tracker.features.getCurrentEmployee.GetCurrentEmployeeService;
+import com.manageitout.candidate_tracker.features.login.LoginController;
+import com.manageitout.candidate_tracker.features.login.LoginValidator;
+import com.manageitout.candidate_tracker.features.login.LoginService;
+import com.manageitout.candidate_tracker.features.logout.LogoutController;
+import com.manageitout.candidate_tracker.features.logout.LogoutValidator;
+import com.manageitout.candidate_tracker.features.logout.LogoutService;
 
 class EmployeeControllerTest {
 
@@ -40,10 +51,16 @@ class EmployeeControllerTest {
 		employeeRepository = mock(EmployeeRepository.class);
 		passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new EmployeeController(
-						employeeRepository,
-						passwordEncoder,
-						new SessionVerification(employeeRepository)))
+				.standaloneSetup(
+						new LoginController(new LoginValidator(),
+								new LoginService(employeeRepository, passwordEncoder)),
+						new GetCurrentEmployeeController(
+								new GetCurrentEmployeeValidator(new SessionVerification(employeeRepository)),
+								new GetCurrentEmployeeService()),
+						new LogoutController(new LogoutValidator(), new LogoutService()),
+						new ChangePasswordController(
+								new ChangePasswordValidator(new SessionVerification(employeeRepository)),
+								new ChangePasswordService(employeeRepository, passwordEncoder)))
 				.build();
 	}
 

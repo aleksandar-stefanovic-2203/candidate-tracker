@@ -37,17 +37,27 @@ import org.springframework.web.server.ResponseStatusException;
 
 import tools.jackson.databind.json.JsonMapper;
 
-import com.manageitout.candidate_tracker.controllers.application.ApplicationController;
-import com.manageitout.candidate_tracker.dao.ApplicationRepository;
-import com.manageitout.candidate_tracker.dao.CVRepository;
-import com.manageitout.candidate_tracker.dao.EmployeeRepository;
-import com.manageitout.candidate_tracker.dao.JobPositionRepository;
-import com.manageitout.candidate_tracker.models.Application;
-import com.manageitout.candidate_tracker.models.ApplicationStatus;
-import com.manageitout.candidate_tracker.models.Employee;
-import com.manageitout.candidate_tracker.models.JobPosition;
-import com.manageitout.candidate_tracker.security.SessionVerification;
-import com.manageitout.candidate_tracker.verification.ApplicationVerification;
+import com.manageitout.candidate_tracker.common.dao.ApplicationRepository;
+import com.manageitout.candidate_tracker.common.dao.CVRepository;
+import com.manageitout.candidate_tracker.common.dao.EmployeeRepository;
+import com.manageitout.candidate_tracker.common.dao.JobPositionRepository;
+import com.manageitout.candidate_tracker.common.models.Application;
+import com.manageitout.candidate_tracker.common.models.ApplicationStatus;
+import com.manageitout.candidate_tracker.common.models.Employee;
+import com.manageitout.candidate_tracker.common.models.JobPosition;
+import com.manageitout.candidate_tracker.common.security.SessionVerification;
+import com.manageitout.candidate_tracker.features.getApplications.GetApplicationsController;
+import com.manageitout.candidate_tracker.features.getApplications.GetApplicationsValidator;
+import com.manageitout.candidate_tracker.features.getApplications.GetApplicationsService;
+import com.manageitout.candidate_tracker.features.getApplication.GetApplicationController;
+import com.manageitout.candidate_tracker.features.getApplication.GetApplicationValidator;
+import com.manageitout.candidate_tracker.features.getApplication.GetApplicationService;
+import com.manageitout.candidate_tracker.features.getApplicationCv.GetApplicationCvController;
+import com.manageitout.candidate_tracker.features.getApplicationCv.GetApplicationCvValidator;
+import com.manageitout.candidate_tracker.features.getApplicationCv.GetApplicationCvService;
+import com.manageitout.candidate_tracker.features.submitApplication.SubmitApplicationController;
+import com.manageitout.candidate_tracker.features.submitApplication.SubmitApplicationValidator;
+import com.manageitout.candidate_tracker.features.submitApplication.SubmitApplicationService;
 
 class ApplicationControllerTest {
 
@@ -82,11 +92,20 @@ class ApplicationControllerTest {
 		}).when(applicationRepository).save(any(Application.class));
 
 		mockMvc = MockMvcBuilders
-				.standaloneSetup(new ApplicationController(
-						applicationRepository,
-						new SessionVerification(employeeRepository),
-						new ApplicationVerification(jobPositionRepository),
-						new CVRepository()))
+				.standaloneSetup(
+						new GetApplicationsController(
+								new GetApplicationsValidator(new SessionVerification(employeeRepository)),
+								new GetApplicationsService(applicationRepository)),
+						new GetApplicationController(
+								new GetApplicationValidator(new SessionVerification(employeeRepository)),
+								new GetApplicationService(applicationRepository)),
+						new GetApplicationCvController(
+								new GetApplicationCvValidator(new SessionVerification(employeeRepository)),
+								new GetApplicationCvService(applicationRepository, new CVRepository())),
+						new SubmitApplicationController(
+								new SubmitApplicationValidator(),
+								new SubmitApplicationService(
+										applicationRepository, jobPositionRepository, new CVRepository())))
 				.build();
 	}
 
