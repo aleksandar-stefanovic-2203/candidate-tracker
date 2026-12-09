@@ -149,6 +149,12 @@ describe('EmployeeDashboardPage', () => {
     expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
     expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('General Candidate');
 
+    searchInput.value = 'ACCEPTED@example.com';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('Accepted Candidate');
+
     searchInput.value = 'accepted candidate';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();

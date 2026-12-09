@@ -76,7 +76,8 @@ export class EmployeeDashboardPage implements OnInit {
       .filter((application) => {
         const matchesSearch =
           !query ||
-          application.name.toLocaleLowerCase('sr-RS').includes(query);
+          application.name.toLocaleLowerCase('sr-RS').includes(query) ||
+          application.email.toLocaleLowerCase('sr-RS').includes(query);
         const matchesStatus = !status || application.status === status;
         const matchesPosition =
           !position ||

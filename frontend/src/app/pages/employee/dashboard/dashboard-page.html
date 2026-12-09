@@ -15,12 +15,12 @@
   } @else {
     <div class="application-filters" aria-label="Filteri prijava">
       <label>
-        Pretraga po imenu
+        Pretraga po imenu ili mejlu
         <input
           type="search"
           [value]="searchQuery()"
           (input)="setSearchQuery($event)"
-          placeholder="Ime kandidata"
+          placeholder="Ime ili mejl kandidata"
         />
       </label>
 
